@@ -1,0 +1,241 @@
+# After every deploy of main: wait for Vercel, then check the live app (e2e-live/smoke.prod.spec.ts):
+# the new version shows, the main pages open, nothing throws.
+#   * Green: the feedback issue the change was for (if any) gets "ist jetzt live" in the app, and is closed,
+#     as do earlier merged changes whose own check couldn't run (.github/scripts/live-catchup.cjs).
+#   * Vercel's daily deploy limit: nothing built, nothing reverted; one health issue, deploy.yml retries.
+#   * A newer commit of main already live counts as live for this change (it contains it); a red check
+#     then reverts nothing here (the newer commit's own check decides), but opens a health issue and
+#     wakes the agent, in case no newer check comes (e.g. the newer commit changed only docs).
+#   * A revert needs the last check that really tested the live app to have been green (checks that
+#     stopped at Vercel's deploy limit tested nothing and don't count).
+#   * Red: the change is reverted on main at once (Vercel deploys the previous state in a minute or two),
+#     the revert is checked the same way, the agent is woken for the feedback issue, and a "health"
+#     issue tells the owner. A failing revert check only opens the health issue (no loop).
+# Started by deploy.yml after it asked Vercel to build main (Vercel doesn't build main by itself).
+# Database changes are not undone by the revert; migrations are additive first, so the old app still fits.
+name: Deploy check
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha: { description: 'Commit on main to check', required: true }
+      pr: { description: 'Pull request it came from', required: false, default: '' }
+      feedback: { description: 'Feedback issue it was for', required: false, default: '' }
+      revert: { description: 'yes = this commit is an automatic revert', required: false, default: 'no' }
+
+concurrency:
+  group: deploy-check
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+  statuses: read # the commit's Vercel status
+  pull-requests: read # which merged changes are live now (live-catchup.cjs)
+
+env:
+  SHA: ${{ inputs.sha || github.sha }}
+  SUPABASE_URL: https://your-project.supabase.co
+  SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+  FEEDBACK_AGENT_SECRET: ${{ secrets.FEEDBACK_AGENT_SECRET }}
+
+jobs:
+  check:
+    runs-on: ${{ vars.JOBS_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 25
+    steps:
+      - name: Wait for Vercel
+        id: vercel
+        uses: actions/github-script@v9
+        with:
+          retries: 3 # a dropped connection to GitHub is tried again
+          script: |
+            const { owner, repo } = context.repo
+            const sha = process.env.SHA
+            const done = (state) => { core.setOutput('state', state); core.setOutput('live', ['success', 'superseded'].includes(state) ? 'yes' : '') }
+            // Newer commits on main replace this deploy. The live app is still checked (the newer
+            // version contains this change, so the user hears it is live), but a failure there is the
+            // newer commit's check's business: no revert from here.
+            const head = (await github.rest.repos.getBranch({ owner, repo, branch: 'main' })).data.commit.sha
+            if (head !== sha && (await github.rest.repos.compareCommits({ owner, repo, base: sha, head })).data.status === 'ahead') {
+              core.notice(`main has moved on (${head.slice(0, 7)}); checking the live app without reverting`)
+              return done('superseded')
+            }
+            for (let i = 0; i < 60; i++) {
+              // Merged on while we wait: the deploy hook builds the newest main, so this commit may never get its own status.
+              const now = (await github.rest.repos.getBranch({ owner, repo, branch: 'main' })).data.commit.sha
+              if (now !== sha && i > 0 && (await github.rest.repos.compareCommits({ owner, repo, base: sha, head: now })).data.status === 'ahead') return done('superseded')
+              const { data } = await github.rest.repos.listCommitStatusesForRef({ owner, repo, ref: sha })
+              const v = data.find((s) => s.context === 'Vercel')
+              // Vercel's daily deploy limit: nothing was built, so there is nothing to blame (no revert).
+              if (v && v.state !== 'pending' && /rate.?limit/i.test(v.description ?? '')) return done('rate-limited')
+              if (v && v.state !== 'pending') return done(v.state)
+              await new Promise((r) => setTimeout(r, 15000))
+            }
+            done('timeout')
+      - uses: actions/checkout@v7
+        if: steps.vercel.outputs.live == 'yes'
+        with:
+          ref: ${{ env.SHA }}
+      - uses: actions/setup-node@v7
+        if: steps.vercel.outputs.live == 'yes'
+        with: { node-version: 26, cache: npm }
+      - name: Install
+        id: pw
+        if: steps.vercel.outputs.live == 'yes'
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        id: browsers
+        if: steps.vercel.outputs.live == 'yes'
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - name: Check the live app
+        id: smoke
+        if: steps.vercel.outputs.live == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }} # a newer main commit already live counts (see the spec)
+        run: |
+          # The self-hosted runner (infra/runner) has the system parts built in.
+          if [ "$RUNNER_ENVIRONMENT" = "self-hosted" ]; then npx playwright install chromium > /dev/null
+          elif [ "${{ steps.browsers.outputs.cache-hit }}" = "true" ]; then npx playwright install-deps chromium > /dev/null; else npx playwright install --with-deps chromium > /dev/null; fi
+          LIVE_BASE=https://your-app.vercel.app EXPECT_VERSION="${SHA:0:7}" npx playwright test -c playwright.prod.config.ts e2e-live/smoke.prod.spec.ts --retries=1
+      - name: Notification library
+        if: success() && steps.smoke.outcome == 'success'
+        run: npm i --no-save --no-audit --no-fund web-push@4.0.0 > /dev/null
+      - name: Tell the users it is live
+        if: success() && steps.smoke.outcome == 'success'
+        uses: actions/github-script@v9
+        env:
+          FEEDBACK: ${{ inputs.feedback }}
+        with:
+          retries: 3 # a dropped connection to GitHub is tried again
+          script: |
+            const say = require('./.github/scripts/feedback-say.cjs')
+            const catchup = require('./.github/scripts/live-catchup.cjs')
+            const { owner, repo } = context.repo
+            // What the deploy check saw live: deploy.yml builds only when main has app changes beyond it.
+            // First, so a failing message below can't leave deploy.yml rebuilding the same commit.
+            await github.rest.git.updateRef({ owner, repo, ref: 'tags/live', sha: process.env.SHA, force: true })
+              .catch(() => github.rest.git.createRef({ owner, repo, ref: 'refs/tags/live', sha: process.env.SHA }))
+            let failed = 0
+            for (const issue of await catchup({ github, context, sha: process.env.SHA, feedback: process.env.FEEDBACK })) {
+              core.info(`#${issue}: live`)
+              // Another pull request of the same conversation is still open (a wish on a preview, waiting for
+              // "passt"): the conversation goes on, so it is not marked as taken care of.
+              const { data: open } = await github.rest.pulls.list({ owner, repo, state: 'open', per_page: 100 })
+              const goingOn = open.some((pr) => Number(/Feedback:\s*#(\d+)/i.exec(pr.body ?? '')?.[1] ?? 0) === issue)
+              await say({ github, context, core, issue, close: !goingOn, text: 'live' })
+                .catch((e) => (failed++, core.warning(`#${issue}: could not tell the user: ${e.message}`)))
+            }
+            if (failed) core.setFailed(`${failed} user(s) not told; the next green check tries again`)
+            // Vercel builds again: the deploy-limit issue (next step) can go.
+            const { data: open } = await github.rest.issues.listForRepo({ owner, repo, labels: 'health', state: 'open' })
+            for (const i of open.filter((i) => i.title.startsWith("ManaLedger: Vercel's daily deploy limit")))
+              await github.rest.issues.update({ owner, repo, issue_number: i.number, state: 'closed', state_reason: 'completed' })
+      # Vercel refused to build (its free plan allows a limited number of deployments a day). Nothing is
+      # reverted; deploy.yml tries again every six hours, and the next green check tells the users.
+      - name: Vercel's deploy limit
+        if: always() && steps.vercel.outputs.state == 'rate-limited'
+        uses: actions/github-script@v9
+        with:
+          retries: 3 # a dropped connection to GitHub is tried again
+          script: |
+            const { owner, repo } = context.repo
+            const title = "ManaLedger: Vercel's daily deploy limit reached"
+            const { data: open } = await github.rest.issues.listForRepo({ owner, repo, labels: 'health', state: 'open' })
+            if (!open.some((i) => i.title === title))
+              await github.rest.issues.create({ owner, repo, labels: ['health'], title,
+                body: `Vercel refused to build ${process.env.SHA.slice(0, 7)}: its free plan allows only so many deployments a day (preview builds count too). The live app keeps the last version; nothing was reverted. deploy.yml tries again every six hours, and the first green deploy check tells the waiting users and closes this issue.` })
+            core.setFailed('Vercel deploy limit: not built, not checked')
+      # Only when the live app is shown to be broken (the check failed, or Vercel failed to build):
+      # never because this workflow itself had a problem; that only opens an issue (next step).
+      # Main moved on meanwhile (superseded): reported and the agent woken, but nothing reverted here.
+      - name: Revert and report
+        if: always() && steps.vercel.outputs.state != 'rate-limited' && (steps.smoke.outcome == 'failure' || steps.vercel.outputs.state == 'failure' || steps.vercel.outputs.state == 'error')
+        uses: actions/github-script@v9
+        env:
+          VERCEL: ${{ steps.vercel.outputs.state }}
+          PR: ${{ inputs.pr }}
+          FEEDBACK: ${{ inputs.feedback }}
+          REVERT: ${{ inputs.revert }}
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        with:
+          retries: 3 # a dropped connection to GitHub is tried again
+          script: |
+            const { owner, repo } = context.repo
+            const { execSync } = require('child_process')
+            const sha = process.env.SHA
+            const run = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`
+            const what = ['success', 'superseded'].includes(process.env.VERCEL) ? 'The live check failed' : `Vercel did not build it (${process.env.VERCEL})`
+            await github.rest.issues.getLabel({ owner, repo, name: 'health' }).catch(() => github.rest.issues.createLabel({ owner, repo, name: 'health', color: 'e99695' }))
+            // The agent hears of every broken live app it may have caused, reverted or not.
+            const wake = async (text) => {
+              const issue = Number(process.env.FEEDBACK || 0)
+              if (!issue || !process.env.FEEDBACK_AGENT_SECRET) return
+              await github.rest.issues.createComment({ owner, repo, issue_number: issue, body: `<!-- internal -->Deploy check: ${text} Run: ${run}. Please find the cause and submit the change again.` })
+              await fetch(`${process.env.SUPABASE_URL}/rest/v1/rpc/agent_wake`, { method: 'POST',
+                headers: { apikey: process.env.SUPABASE_ANON_KEY, Authorization: `Bearer ${process.env.SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ secret: process.env.FEEDBACK_AGENT_SECRET, issue }) })
+            }
+            if (process.env.VERCEL === 'superseded') {
+              const head = (await github.rest.repos.getBranch({ owner, repo, branch: 'main' })).data.commit.sha
+              await github.rest.issues.create({ owner, repo, labels: ['health'], title: `ManaLedger: live app broken (checked for ${sha.slice(0, 7)}, main is at ${head.slice(0, 7)})`,
+                body: `${what}: the live app, which should contain ${sha.slice(0, 7)}, doesn't pass. Main has moved on (${head.slice(0, 7)}), so nothing was reverted from here; if no newer check reverts it, please look. Run: ${run}` })
+              await wake(`${what} while main had moved on; nothing reverted.`)
+              return core.setFailed(`${what} (main moved on: not reverted)`)
+            }
+            if (process.env.REVERT === 'yes') {
+              await github.rest.issues.create({ owner, repo, labels: ['health'], title: 'ManaLedger: the automatic revert is not healthy either',
+                body: `${what} for the revert ${sha.slice(0, 7)}. Please look at it by hand: ${run}` })
+              return core.setFailed('revert check failed')
+            }
+            // Revert only if the last check that really tested the live app saw it healthy: otherwise
+            // the cause may be the check itself or something older, and taking this change back
+            // wouldn't help. Checks that tested nothing (Vercel's deploy limit) don't count.
+            const runs = (await github.rest.actions.listWorkflowRuns({ owner, repo, workflow_id: 'deploy-check.yml', status: 'completed', per_page: 20 })).data.workflow_runs
+            let before = null
+            for (const r of runs.filter((r) => r.id !== context.runId && r.conclusion !== 'cancelled' && r.conclusion !== 'skipped')) {
+              const { data } = await github.rest.actions.listJobsForWorkflowRun({ owner, repo, run_id: r.id })
+              const step = data.jobs.flatMap((j) => j.steps ?? []).find((st) => st.name === 'Check the live app')
+              if (step && ['success', 'failure'].includes(step.conclusion)) {
+                before = { url: r.html_url, healthy: step.conclusion === 'success' }
+                break
+              }
+            }
+            if (!before?.healthy) {
+              await github.rest.issues.create({ owner, repo, labels: ['health'], title: `ManaLedger: live check for ${sha.slice(0, 7)} failed, not reverted`,
+                body: `${what} for ${sha.slice(0, 7)}. Not reverted automatically, because the last check of the live app was not green (${before ? before.url : 'none'}): the cause may be the check itself or something older. Please look: ${run}` })
+              await wake(`${what} for ${sha.slice(0, 7)}; not reverted (the last check of the live app wasn't green either).`)
+              return core.setFailed(`${what} (not reverted: no healthy check before)`)
+            }
+            let reverted = ''
+            try {
+              require('fs').existsSync('.git') || execSync(`git clone -q --no-checkout https://x-access-token:${{ github.token }}@github.com/${owner}/${repo}.git . && git checkout -q main`)
+              execSync(`git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"`)
+              execSync(`git fetch -q origin main && git checkout -q -B main origin/main && git revert --no-edit ${sha} && git push -q origin main`)
+              reverted = execSync('git rev-parse HEAD').toString().trim()
+              // Vercel doesn't build main by itself (vercel.json): ask through the deploy hook.
+              if (process.env.HOOK) await fetch(process.env.HOOK, { method: 'POST' })
+              await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: 'deploy-check.yml', ref: 'main', inputs: { sha: reverted, revert: 'yes', pr: process.env.PR, feedback: '' } })
+            } catch (e) {
+              core.warning(`revert failed: ${e.message}`)
+            }
+            await github.rest.issues.create({ owner, repo, labels: ['health'], title: `ManaLedger: deploy ${sha.slice(0, 7)} ${reverted ? 'reverted automatically' : 'broken, revert failed'}`,
+              body: `${what} for ${sha.slice(0, 7)}${process.env.PR ? ` (PR #${process.env.PR})` : ''}.\n\n${reverted ? `Reverted with ${reverted.slice(0, 7)}; Vercel deploys the previous state, which is checked the same way.` : 'The automatic revert did not work: please roll back by hand (Vercel: Instant Rollback).'}\n\nRun: ${run}` })
+            await wake(`${what} for ${sha.slice(0, 7)}${reverted ? `, reverted automatically (${reverted.slice(0, 7)}).` : '; the automatic revert failed.'}`)
+            core.setFailed(what)
+      - name: The check itself had a problem (no revert)
+        if: always() && steps.smoke.outcome != 'failure' && steps.vercel.outputs.state != 'failure' && steps.vercel.outputs.state != 'error' && steps.vercel.outputs.state != 'rate-limited' && (failure() || steps.vercel.outputs.state == 'timeout')
+        uses: actions/github-script@v9
+        with:
+          retries: 3 # a dropped connection to GitHub is tried again
+          script: |
+            const { owner, repo } = context.repo
+            const run = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`
+            await github.rest.issues.getLabel({ owner, repo, name: 'health' }).catch(() => github.rest.issues.createLabel({ owner, repo, name: 'health', color: 'e99695' }))
+            await github.rest.issues.create({ owner, repo, labels: ['health'], title: `ManaLedger: deploy check for ${process.env.SHA.slice(0, 7)} could not check`,
+              body: `The deploy check itself had a problem (Vercel status: ${'${{ steps.vercel.outputs.state }}' || 'unknown'}). Nothing was reverted. Run: ${run}` })

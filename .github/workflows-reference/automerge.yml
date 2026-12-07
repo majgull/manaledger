@@ -1,0 +1,56 @@
+# The merge bot: pull requests labelled "automerge" are merged once they're up to date with main and
+# their tests are green (a user's bug fix once its reply shows pictures, a player's wish once they
+# answered its preview); conflicts and red tests go to the feedback agent (or a health issue).
+# The rules are in .github/scripts/automerge.cjs.
+name: Merge bot
+
+# Started when the label "automerge" is added, when a test run that really ran finishes, when a
+# reply with a picture is posted on an issue (a fix waiting for it, "needs-pictures", can merge), and
+# by hand. A new commit on a labelled branch starts a test run, whose end starts the bot, so pushes
+# need no run of their own (each run costs at least a minute of GitHub Actions). Other labels and
+# skipped test runs (branches not labelled yet) don't start it.
+on:
+  pull_request:
+    types: [reopened, labeled, ready_for_review]
+  workflow_run:
+    workflows: [Tests]
+    types: [completed]
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+
+concurrency:
+  group: automerge
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: write
+
+jobs:
+  merge:
+    # Of all comments, only replies to users that carry a picture; of labels, only "automerge"; of
+    # test runs, only those that ran.
+    if: >-
+      (github.event_name != 'issue_comment' || (startsWith(github.event.comment.body, '<!-- ai -->') && contains(github.event.comment.body, '[[image:'))) &&
+      (github.event_name != 'pull_request' || github.event.action != 'labeled' || github.event.label.name == 'automerge') &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'skipped')
+    runs-on: ${{ vars.JOBS_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          sparse-checkout: .github/scripts
+      - uses: actions/github-script@v9
+        env:
+          SUPABASE_URL: https://your-project.supabase.co
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          FEEDBACK_AGENT_SECRET: ${{ secrets.FEEDBACK_AGENT_SECRET }}
+        with:
+          retries: 3 # a dropped connection to GitHub is tried again
+          script: |
+            const run = require('./.github/scripts/automerge.cjs')
+            await run({ github, context, core })

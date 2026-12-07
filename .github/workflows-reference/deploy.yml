@@ -1,0 +1,157 @@
+# Puts main live on Vercel, sparingly: Vercel's free plan allows 100 deployments a day, so Vercel
+# doesn't build every commit of main by itself (vercel.json: "main": false). This workflow asks it
+# to, through the deploy hook (secret VERCEL_DEPLOY_HOOK), then starts the deploy check.
+#   * Started by the merge bot after each merge, by maintenance.yml (weekly fresh build, force),
+#     every six hours as a safety net, and by hand.
+#   * Bundles: one run at a time, and requests that pile up meanwhile collapse into one (concurrency),
+#     which deploys the newest main and so carries every merge since.
+#   * Skips commits that don't change the app (docs, workflows, tests, database migrations): the tag
+#     "live" marks the last commit the deploy check saw live; nothing to build if only such files changed.
+#   * Keeps a budget: at most 80 builds in 24 hours from here, leaving about 20 for the previews of
+#     wish-* branches (Vercel counts both); above that it waits for the six-hourly run.
+#   * Builds the demo edition (docs/demo.md) from the same commit when VERCEL_DEMO_DEPLOY_HOOK is set.
+#   * A merged fix for a user that changed nothing in the app (a database migration, a workflow): no
+#     build, but the deploy check still runs against the live version, so the user hears it is live.
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr: { description: 'Pull request that was merged (for the deploy check)', required: false, default: '' }
+      feedback: { description: 'Its feedback issue', required: false, default: '' }
+      force: { description: 'yes = build even if only non-app files changed', required: false, default: 'no' }
+  schedule:
+    - cron: '7 */6 * * *' # each run bills at least a minute, so not more often
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  decide:
+    runs-on: ${{ vars.JOBS_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 5
+    outputs:
+      build: ${{ steps.decide.outputs.build }}
+      sha: ${{ steps.decide.outputs.sha }}
+      tell: ${{ steps.decide.outputs.tell }}
+    permissions:
+      contents: read
+      actions: read # the build budget counts earlier runs
+      issues: write # commits that skipped the tests
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main, fetch-depth: 200 }
+      - name: Decide
+        id: decide
+        env:
+          FORCE: ${{ inputs.force }}
+          FEEDBACK: ${{ inputs.feedback }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch -q origin 'refs/tags/live:refs/tags/live' 2>/dev/null || true
+          head=$(git rev-parse HEAD); echo "sha=$head" >> "$GITHUB_OUTPUT"
+          if [ "$FORCE" != "yes" ] && git rev-parse -q --verify refs/tags/live >/dev/null; then
+            live=$(git rev-parse refs/tags/live)
+            if [ "$live" = "$head" ]; then echo "main is live already"; exit 0; fi
+            # Files that don't go into the app; anything else (or an unknown live commit) means a build.
+            if git merge-base --is-ancestor "$live" "$head"; then
+              app=$(git diff --name-only "$live" "$head" | grep -v -E '^(docs/|\.github/|supabase/|e2e/|e2e-live/|scripts/(migrate[a-z.-]*|restore-backup|feedback-[a-z]+)\.mjs$|scripts/local-db\.sh$|[^/]+\.md$|playwright[^/]*\.ts$|\.gitignore$)' || true)
+              if [ -z "$app" ]; then
+                echo "only non-app files changed since ${live:0:7}: nothing to build"
+                # A user's fix outside the app: check the live version anyway, which tells them.
+                if [ -n "$FEEDBACK" ]; then echo "tell=$live" >> "$GITHUB_OUTPUT"; fi
+                exit 0
+              fi
+              echo "app files changed:"; echo "$app" | head -20
+              # Only tested changes go live: pull requests the merge bot merged (committed by GitHub) and
+              # the automation's own commits (reverts, the weekly rebuild). Anything else skipped the tests.
+              untested=$(git log --format='%h %cn: %s' "$live..$head" | grep -v -E '^[0-9a-f]+ (GitHub|github-actions\[bot\]): ' || true)
+              if [ -n "$untested" ]; then
+                echo "::error::Commits on main that didn't come through a pull request; not built:"; echo "$untested"
+                { echo "untested<<EOT"; echo "$untested"; echo "EOT"; } >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+            fi
+          fi
+          # Budget: builds started from here in the last 24 hours.
+          since=$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          n=0
+          for id in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/runs?created=>$since&per_page=100" -q '.workflow_runs[].id'); do
+            ok=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs" -q '[.jobs[] | select(.name == "build" and .conclusion == "success")] | length')
+            n=$((n + ok))
+          done
+          echo "builds in the last 24 h: $n"
+          if [ "$n" -ge 80 ]; then echo "::warning::Vercel budget: $n builds in 24 h, waiting for the next six-hourly run"; exit 0; fi
+          echo "build=yes" >> "$GITHUB_OUTPUT"
+      - name: Report commits that skipped the tests
+        if: steps.decide.outputs.untested != ''
+        uses: actions/github-script@v9
+        env:
+          UNTESTED: ${{ steps.decide.outputs.untested }}
+        with:
+          retries: 3 # a dropped connection to GitHub is tried again
+          script: |
+            const { owner, repo } = context.repo
+            const title = 'ManaLedger: commits on main without a pull request'
+            const { data: open } = await github.rest.issues.listForRepo({ owner, repo, labels: 'health', state: 'open' })
+            if (open.some((i) => i.title === title)) return
+            await github.rest.issues.create({ owner, repo, title, labels: ['health'], body: [
+              'These commits reached main without a pull request, so their tests never ran; nothing is deployed until this is settled:',
+              '', '```', process.env.UNTESTED, '```', '',
+              'Either revert them through a pull request, or, after checking them, deploy anyway: Actions → Deploy → Run workflow with force = yes (the next deploys then go on as usual).',
+            ].join('\n') })
+  build:
+    needs: decide
+    if: needs.decide.outputs.build == 'yes'
+    runs-on: ${{ vars.JOBS_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 3
+    steps:
+      - name: Ask Vercel to build main
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          [ -n "$HOOK" ] || { echo "::error::Secret VERCEL_DEPLOY_HOOK is missing"; exit 1; }
+          curl -fsS -X POST "$HOOK" > /dev/null && echo "build requested"
+      - name: Ask Vercel to build the demo edition too
+        # The demo edition (docs/demo.md) is a second Vercel project built from the same main. It
+        # follows the app; a failure here never holds back the real app or its deploy check.
+        env:
+          HOOK: ${{ secrets.VERCEL_DEMO_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "no demo edition set up (secret VERCEL_DEMO_DEPLOY_HOOK)"; exit 0; fi
+          curl -fsS -X POST "$HOOK" > /dev/null && echo "demo build requested" || echo "::warning::The demo edition's build couldn't be requested"
+      - name: Start the deploy check
+        uses: actions/github-script@v9
+        env:
+          SHA: ${{ needs.decide.outputs.sha }}
+          PR: ${{ inputs.pr }}
+          FEEDBACK: ${{ inputs.feedback }}
+        with:
+          retries: 3 # a dropped connection to GitHub is tried again
+          script: |
+            await github.rest.actions.createWorkflowDispatch({ ...context.repo, workflow_id: 'deploy-check.yml', ref: 'main',
+              inputs: { sha: process.env.SHA, pr: process.env.PR || '', feedback: process.env.FEEDBACK || '' } })
+  tell:
+    needs: decide
+    if: needs.decide.outputs.tell != ''
+    runs-on: ${{ vars.JOBS_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 3
+    steps:
+      - name: Start the deploy check for the live version
+        uses: actions/github-script@v9
+        env:
+          SHA: ${{ needs.decide.outputs.tell }}
+          PR: ${{ inputs.pr }}
+          FEEDBACK: ${{ inputs.feedback }}
+        with:
+          retries: 3 # a dropped connection to GitHub is tried again
+          script: |
+            // Main is ahead of the live commit, so the check counts it as superseded: it checks the live
+            // app, tells the user, and reverts nothing.
+            await github.rest.actions.createWorkflowDispatch({ ...context.repo, workflow_id: 'deploy-check.yml', ref: 'main',
+              inputs: { sha: process.env.SHA, pr: process.env.PR || '', feedback: process.env.FEEDBACK || '' } })

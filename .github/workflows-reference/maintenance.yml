@@ -1,0 +1,248 @@
+# Keeps ManaLedger alive and tells you (as a GitHub issue) when something is wrong.
+#  - twice a day: wakes the Supabase database (free projects pause after 7 quiet days)
+#            and checks the site, card-name lists, sign-in service and Scryfall;
+#            opens an issue labelled "health" on failure, closes it when fixed;
+#            when someone has waited 12 hours for an answer (the agent is silent), also tells
+#            the owner in his app (an issue labelled "owner", sent by feedback-propose.yml)
+#  - daily:  reminds you (issue) two weeks before the feedback token expires
+#  - weekly: rebuilds the site so cards from newly released sets get German names
+name: Maintenance
+
+on:
+  schedule:
+    - cron: '23 7 * * *' # daily 07:23 UTC
+    - cron: '23 19 * * *' # and 19:23 UTC: a silent agent is noticed within about 12 hours
+    - cron: '41 3 * * 1' # Mondays 03:41 UTC
+  workflow_dispatch:
+  push: # re-check right after this file changes
+    branches: [main]
+    paths: ['.github/workflows-reference/maintenance.yml']
+
+permissions:
+  contents: write
+  issues: write
+  actions: write # the weekly fresh build (deploy.yml), restarting the merge bot
+  pull-requests: read # is anything waiting for the merge bot
+
+env:
+  SITE: https://your-app.vercel.app
+  SUPABASE_URL: https://your-project.supabase.co
+  # The publishable key is public by design (it ships inside the app).
+  SUPABASE_KEY: <publishable key>
+
+jobs:
+  health:
+    if: github.event.schedule != '41 3 * * 1'
+    runs-on: ${{ vars.JOBS_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with: { sparse-checkout: .github }
+      - name: Wake the database and run checks
+        id: checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          fail=""
+          check() { # name, command
+            if eval "$2" > /dev/null 2>&1; then echo "ok   $1"; else echo "FAIL $1"; fail="$fail\n- $1"; fi
+          }
+          check "Database awake (Supabase REST)" "curl -fsS -m 20 '$SUPABASE_URL/rest/v1/records?select=id&limit=1' -H 'apikey: $SUPABASE_KEY' -H 'Authorization: Bearer $SUPABASE_KEY'"
+          check "Sign-in service (Supabase Auth)" "curl -fsS -m 20 '$SUPABASE_URL/auth/v1/health' -H 'apikey: $SUPABASE_KEY'"
+          check "Website reachable" "curl -fsS -m 20 $SITE/ | grep -q '<title>ManaLedger'"
+          check "German card names present" "curl -fsS -m 30 $SITE/names-de.json | grep -q 'Blitzschlag'"
+          check "English card names present" "curl -fsS -m 30 $SITE/names-en.json | grep -q 'Lightning Bolt'"
+          check "Text recognition (OCR files)" "curl -fsS -m 30 -o /dev/null $SITE/tesseract/lang/deu.traineddata.gz"
+          check "Scryfall (card data and prices)" "curl -fsS -m 20 -H 'User-Agent: manaledger-health' 'https://api.scryfall.com/cards/named?exact=Lightning+Bolt'"
+          # The nightly off-site backup (branch "backups") must be at most 2 days old.
+          backup_fresh() {
+            d=$(gh api "repos/$GITHUB_REPOSITORY/branches/backups" --jq .commit.commit.committer.date) || return 1
+            [ $(( $(date +%s) - $(date -d "$d" +%s) )) -lt $(( 2 * 86400 + 3600 )) ]
+          }
+          check "Nightly backup (branch backups, at most 2 days old)" backup_fresh
+          # Free database: 500 MB. Warn at 400 MB, well before writes start failing.
+          db_room() {
+            s=$(curl -fsS -m 20 -X POST "$SUPABASE_URL/rest/v1/rpc/storage_status" -H "apikey: $SUPABASE_KEY" -H 'Content-Type: application/json' -d '{}') || return 1
+            echo "storage: $s" >&2
+            [ "$(echo "$s" | jq .db_mb)" -lt 400 ]
+          }
+          check "Database storage below 400 of 500 MB" db_room
+          # The nightly price collection (03:05–05:00 UTC) finished yesterday or today.
+          prices_fresh() {
+            p=$(curl -fsS -m 20 -X POST "$SUPABASE_URL/rest/v1/rpc/price_status" -H "apikey: $SUPABASE_KEY" -H 'Content-Type: application/json' -d '{}') || return 1
+            last=$(echo "$p" | jq -r '.last_finished // empty')
+            [ -n "$last" ] && [ "$last" \> "$(date -u -d '2 days ago' +%F)" ]
+          }
+          check "Price history (nightly prices collected)" prices_fresh
+          # Nothing a user sent may be stuck: reports without an issue, replies the issue didn't get
+          # (both retried for about 16 hours), wake-ups of the agent the routine refused.
+          nothing_stuck() {
+            s=$(curl -fsS -m 20 -X POST "$SUPABASE_URL/rest/v1/rpc/feedback_stuck" -H "apikey: $SUPABASE_KEY" -H 'Content-Type: application/json' -d '{}') || return 1
+            echo "feedback: $s" >&2
+            [ "$(echo "$s" | jq '.reports_without_issue + .replies_not_delivered')" -eq 0 ] && [ "$(echo "$s" | jq .failed_wakes_24h)" -lt 3 ]
+          }
+          check "Messages from users reach the agent (no report, reply or wake-up stuck)" nothing_stuck
+          # The loop's promise: nobody waits more than 12 hours for an answer. When someone does, the
+          # agent is silent (Claude's limit, the scheduled task, its token) and can't report it itself:
+          # the next step tells the owner in his app. (users_waiting_36h until the migration is applied.)
+          waiting=0
+          nobody_waiting() {
+            s=$(curl -fsS -m 20 -X POST "$SUPABASE_URL/rest/v1/rpc/feedback_stuck" -H "apikey: $SUPABASE_KEY" -H 'Content-Type: application/json' -d '{}') || return 1
+            waiting=$(echo "$s" | jq '.users_waiting_12h // .users_waiting_36h // 0')
+            [ "$waiting" -eq 0 ]
+          }
+          check "Nobody waits more than 12 hours for an answer" nobody_waiting
+          echo "waiting=$waiting" >> "$GITHUB_OUTPUT"
+          # The database's own scheduled jobs (agent_pump, feedback_retry, prices, backup): none failing.
+          # A job that keeps failing silently stops its work (a question never woken again).
+          jobs_ok() {
+            s=$(curl -fsS -m 20 -X POST "$SUPABASE_URL/rest/v1/rpc/cron_health" -H "apikey: $SUPABASE_KEY" -H 'Content-Type: application/json' -d '{}') || return 1
+            echo "$s" | jq -r '.[] | select(.failed_24h > 0) | "  \(.job): \(.failed_24h) of \(.runs_24h) runs failed; last: \(.last_error)"' >&2
+            [ "$(echo "$s" | jq '[.[] | select(.failed_24h > 0)] | length')" -eq 0 ]
+          }
+          check "The database's scheduled jobs run without errors (cron_health)" jobs_ok
+          # Main's app changes reach the live app: pending ones while main has been quiet for 13 hours
+          # mean the deploys stopped (deploy hook gone, Vercel, the deploy check), with nothing else saying so.
+          live_current() {
+            live=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/live" --jq .object.sha) || return 1
+            cmp=$(gh api "repos/$GITHUB_REPOSITORY/compare/$live...main") || return 1
+            [ "$(echo "$cmp" | jq .ahead_by)" -eq 0 ] && return 0
+            app=$(echo "$cmp" | jq -r '.files[].filename' | grep -v -E '^(docs/|\.github/|supabase/|e2e/|e2e-live/|scripts/(migrate[a-z.-]*|restore-backup|feedback-[a-z]+)\.mjs$|scripts/local-db\.sh$|[^/]+\.md$|playwright[^/]*\.ts$|\.gitignore$)' || true)
+            [ -z "$app" ] && return 0
+            newest=$(echo "$cmp" | jq -r '.commits[-1].commit.committer.date')
+            echo "not live yet since ${live:0:7}: $(echo "$app" | head -5 | tr '\n' ' ')(main quiet since $newest)" >&2
+            [ $(( $(date +%s) - $(date -d "$newest" +%s) )) -lt $(( 13 * 3600 )) ]
+          }
+          check "Main is live (app changes deployed)" live_current
+          printf "failed<<EOT\n$fail\nEOT\n" >> "$GITHUB_OUTPUT"
+      - name: Open or close the health issue
+        uses: actions/github-script@v9
+        env:
+          FAILED: ${{ steps.checks.outputs.failed }}
+        with:
+          retries: 3 # a dropped connection to GitHub is tried again
+          script: |
+            const failed = (process.env.FAILED || '').trim()
+            // Only its own issue: other health issues (the merge bot's, the deploy check's, the drift
+            // check's for the agent) are closed by whoever handles them.
+            const title = 'ManaLedger: health check failed'
+            const { data: health } = await github.rest.issues.listForRepo({ ...context.repo, labels: 'health', state: 'open' })
+            const open = health.filter((i) => i.title === title)
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
+            if (failed) {
+              const body = `The daily check found problems:\n\n${failed}\n\n[Log](${run})`
+              if (open.length) await github.rest.issues.createComment({ ...context.repo, issue_number: open[0].number, body })
+              else {
+                await github.rest.issues.getLabel({ ...context.repo, name: 'health' }).catch(() =>
+                  github.rest.issues.createLabel({ ...context.repo, name: 'health', color: 'b60205' }))
+                await github.rest.issues.create({ ...context.repo, title, body, labels: ['health'] })
+              }
+              core.setFailed('checks failed')
+            } else {
+              for (const i of open) {
+                await github.rest.issues.createComment({ ...context.repo, issue_number: i.number, body: 'All checks are green again.' })
+                await github.rest.issues.update({ ...context.repo, issue_number: i.number, state: 'closed' })
+              }
+            }
+      - name: Tell the owner when the agent is silent
+        # A health issue alone reaches only the agent, which is the part that is silent. An issue
+        # labelled "owner" reaches the owner's app (👑, with a notification); issues this workflow
+        # opens start no workflows, so it asks feedback-propose.yml directly. One open alert at a
+        # time; closed by itself once nobody waits.
+        if: always() && steps.checks.outcome != 'skipped'
+        uses: actions/github-script@v9
+        env:
+          WAITING: ${{ steps.checks.outputs.waiting }}
+        with:
+          retries: 3 # a dropped connection to GitHub is tried again
+          script: |
+            const waiting = Number(process.env.WAITING || 0)
+            const title = "Alert: the feedback agent isn't answering"
+            const { data: owner } = await github.rest.issues.listForRepo({ ...context.repo, labels: 'owner', state: 'open', per_page: 100 })
+            const open = owner.filter((i) => i.title === title)
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
+            if (!waiting) {
+              for (const i of open) {
+                await github.rest.issues.createComment({ ...context.repo, issue_number: i.number, body: '<!-- ai -->\nNobody is waiting any more: the agent is answering again.' })
+                await github.rest.issues.update({ ...context.repo, issue_number: i.number, state: 'closed', state_reason: 'completed' })
+              }
+              return
+            }
+            if (open.length) return core.info(`Alert #${open[0].number} is already open`)
+            const body = [
+              "# The feedback agent isn't answering",
+              '',
+              `${waiting} conversation${waiting === 1 ? '' : 's'} have waited more than 12 hours for an answer, so the agent has most likely not run.`,
+              '',
+              'Please look at the task "ManaLedger Feedback-Agent" at claude.ai/code/routines: its run history says whether runs were refused (the Claude plan\'s allowance used up), failed or never started. If it is the allowance, the messages are answered once it is back; you can also start a run there by hand.',
+              '',
+              `This alert closes by itself once nobody waits. [Health check](${run})`,
+            ].join('\n')
+            await github.rest.issues.getLabel({ ...context.repo, name: 'owner' }).catch(() =>
+              github.rest.issues.createLabel({ ...context.repo, name: 'owner', color: '5319e7' }))
+            const { data: issue } = await github.rest.issues.create({ ...context.repo, title, body, labels: ['owner', 'health'] })
+            await github.rest.actions.createWorkflowDispatch({ ...context.repo, workflow_id: 'feedback-propose.yml', ref: 'main', inputs: { issue: String(issue.number) } })
+            core.warning(`Owner alerted in #${issue.number}`)
+      - name: Restart the merge queue if it stalled
+        # The merge bot is woken by labels and finished test runs; should a wake-up be lost, the
+        # pull requests waiting for their turn would wait for the next one. This is the next one.
+        if: always()
+        uses: actions/github-script@v9
+        with:
+          retries: 3 # a dropped connection to GitHub is tried again
+          script: |
+            const { data: prs } = await github.rest.pulls.list({ ...context.repo, state: 'open', base: 'main', per_page: 100 })
+            if (!prs.some((p) => p.labels.some((l) => l.name === 'automerge'))) return core.info('No pull requests waiting')
+            await github.rest.actions.createWorkflowDispatch({ ...context.repo, workflow_id: 'automerge.yml', ref: 'main' })
+            core.info('Merge bot started')
+      - name: Feedback-token reminder
+        if: always()
+        uses: actions/github-script@v9
+        with:
+          retries: 3 # a dropped connection to GitHub is tried again
+          script: |
+            const fs = require('fs')
+            const expires = new Date(fs.readFileSync('.github/feedback-token-expires.txt', 'utf8').trim())
+            const days = Math.floor((expires - new Date()) / 86400000)
+            if (days > 14) return core.info(`Token valid for ${days} more days`)
+            const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, labels: 'token', state: 'open' })
+            if (open.length) return
+            await github.rest.issues.getLabel({ ...context.repo, name: 'token' }).catch(() =>
+              github.rest.issues.createLabel({ ...context.repo, name: 'token', color: 'fbca04' }))
+            await github.rest.issues.create({
+              ...context.repo,
+              title: `Feedback token expires ${days > 0 ? 'in ' + days + ' days' : 'now'}`,
+              labels: ['token'],
+              body: [
+                'The GitHub token that turns feedback from the app into issues expires on **' + expires.toISOString().slice(0, 10) + '**.',
+                'After that, reports are still saved in Supabase, but no longer become issues (and the agent is not woken).',
+                '',
+                '**Renew it (5 minutes):**',
+                '1. github.com → Settings → Developer settings → Personal access tokens → Fine-grained tokens → open the token "manaledger feedback" → *Regenerate token* (1 year).',
+                '2. Supabase → SQL Editor, run:',
+                "   `select vault.update_secret(id, 'NEW_TOKEN') from vault.secrets where name = 'github_feedback_token';`",
+                '3. Put the new expiry date into `.github/feedback-token-expires.txt` (a pull request), then close this issue.',
+                '',
+                'Or ask Claude to do it with you.',
+              ].join('\n'),
+            })
+
+  rebuild:
+    if: github.event.schedule == '41 3 * * 1'
+    runs-on: ${{ vars.JOBS_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Trigger a fresh deploy (new sets → new German card names)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          date -u +%Y-%m-%dT%H:%MZ > .github/last-weekly-rebuild
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/last-weekly-rebuild
+          git commit -m "Weekly rebuild for new card names"
+          git push
+          # Vercel doesn't build main by itself (vercel.json): deploy.yml asks it, even though only this file changed.
+          gh workflow run deploy.yml -f force=yes

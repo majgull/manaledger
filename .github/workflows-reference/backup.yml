@@ -1,0 +1,50 @@
+# Nightly off-site backup. Started by the database (supabase/backups.sql) at 02:13 UTC; stores the
+# backup gzipped on the "backups" branch and keeps the last 30 days. The branch holds a single
+# commit, so old backups really go.
+# Since 1 Nov the data is read straight from the database (GitHub secret SUPABASE_DB_URL, the same
+# connection the database changes use): the old way through the app's API ran into its time limit
+# once the price history had grown (HTTP 500 from 30 Oct). Same JSON as before, so restoring works
+# as described in the README.
+name: Backup
+
+on:
+  workflow_dispatch:
+    inputs:
+      token: { description: 'One-time key from the database (no longer needed)', required: false, default: '' }
+
+permissions:
+  contents: write
+
+jobs:
+  backup:
+    runs-on: ${{ vars.JOBS_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 10
+    steps:
+      - name: Fetch the backup
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          [ -n "$SUPABASE_DB_URL" ] || { echo "::error::GitHub secret SUPABASE_DB_URL missing"; exit 1; }
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -Atq -c "set statement_timeout = '10min'" -c "select backup.collect(true)" > backup.json
+          jq -e '.records and .users and .taken_at' backup.json > /dev/null
+          echo "records: $(jq '.records | length' backup.json), users: $(jq '.users | length' backup.json), size: $(du -h backup.json | cut -f1)"
+      - name: Store it on the backups branch
+        run: |
+          day=$(date -u +%Y-%m-%d)
+          git init -q store && cd store
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth 1 origin backups 2>/dev/null && git checkout -q FETCH_HEAD || true
+          mkdir -p backups
+          gzip -9 -c ../backup.json > "backups/$day.json.gz"
+          # keep the newest 30
+          ls -1 backups/*.json.gz | sort | head -n -30 | xargs -r rm -f
+          printf '%s\n' "ManaLedger backups (gzipped JSON, newest 30 days)." "Restore: see README → Backups." > README.md
+          # Only data here: tell Vercel not to try building a website from this branch.
+          echo '{ "git": { "deploymentEnabled": false } }' > vercel.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan fresh
+          git add -A
+          git commit -q -m "Backup $day"
+          git push -q --force origin fresh:backups
+          echo "stored backups/$day.json.gz ($(du -h backups/$day.json.gz | cut -f1)), $(ls backups | wc -l) backups kept"

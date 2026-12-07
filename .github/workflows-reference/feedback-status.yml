@@ -1,0 +1,40 @@
+# What went wrong in an assistant session, into the person's conversation (public.agent_live_error):
+# a session that can't reach the database (its network settings) says so with an internal comment on
+# the issue, "<!-- internal status unreachable -->" or "<!-- internal status failed -->" and a line of
+# detail (scripts/question.mjs does it). The app shows it with "Nochmal versuchen" (try again) and
+# "Melden" (report). Internal comments start no other workflow.
+name: Feedback status
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+env:
+  SUPABASE_URL: https://your-project.supabase.co
+
+jobs:
+  status:
+    if: >-
+      contains(github.event.issue.labels.*.name, 'feedback') &&
+      startsWith(github.event.comment.body, '<!-- internal status ') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ${{ vars.JOBS_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 2
+    steps:
+      - env:
+          SECRET: ${{ secrets.FEEDBACK_AGENT_SECRET }}
+          ANON: ${{ secrets.SUPABASE_ANON_KEY }}
+          ISSUE: ${{ github.event.issue.number }}
+          BODY: ${{ github.event.comment.body }}
+        run: |
+          [ -n "$SECRET" ] && [ -n "$ANON" ] || { echo "Agent secret not set up"; exit 0; }
+          node -e '
+            const e = process.env
+            const m = /^<!-- internal status (unreachable|failed) -->\s*([\s\S]*)$/.exec(e.BODY)
+            if (!m) { console.log("Not a status comment"); process.exit(0) }
+            fetch(`${e.SUPABASE_URL}/rest/v1/rpc/agent_live_error`, {
+              method: "POST", headers: { apikey: e.ANON, Authorization: `Bearer ${e.ANON}`, "Content-Type": "application/json" },
+              body: JSON.stringify({ secret: e.SECRET, issue: +e.ISSUE, what: m[1], detail: m[2].split("\n")[0].trim().slice(0, 200) }),
+            }).then(async (r) => { console.log(r.status, await r.text()); if (!r.ok) process.exit(1) })'

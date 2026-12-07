@@ -1,0 +1,159 @@
+# Turns a report from the app (the 💬 button: bug, wish or question) into a GitHub issue.
+# Started by the Supabase database (see supabase/feedback-inbox.sql) the
+# moment a report is saved. The issue is created by github-actions[bot], so
+# you get a normal GitHub notification (e-mail / GitHub app).
+# Privacy: the issue names the sender by nickname only. Screenshot and page data
+# never get a public link: they are attached to this run (visible to repo members,
+# deleted after 30 days); `gh run download <run id> -n feedback-<id>` fetches them.
+name: Feedback to issue
+
+on:
+  workflow_dispatch:
+    inputs:
+      feedback_id: { description: 'Row id in the feedback table', required: true }
+      kind: { description: 'bug, wish or question', required: true }
+      message: { description: 'What the user wrote', required: true }
+      context: { description: 'Device, version, page, errors (JSON)', required: false, default: '{}' }
+
+permissions:
+  issues: write
+  actions: read
+
+# The database sends a report again when no issue came of it (feedback_retry): runs for the same
+# report wait for each other, and the step below finds the issue an earlier run made.
+concurrency:
+  group: feedback-issue-${{ inputs.feedback_id }}
+  cancel-in-progress: false
+
+env:
+  SUPABASE_URL: https://your-project.supabase.co
+
+jobs:
+  issue:
+    runs-on: ${{ vars.JOBS_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 3
+    steps:
+      - uses: actions/github-script@v9
+        id: issue
+        env:
+          # Passed via env, never pasted into a script: user text can't run as code.
+          FB_ID: ${{ inputs.feedback_id }}
+          FB_KIND: ${{ inputs.kind }}
+          FB_MESSAGE: ${{ inputs.message }}
+          FB_CONTEXT: ${{ inputs.context }}
+        with:
+          retries: 3 # a dropped connection to GitHub is tried again
+          script: |
+            const { FB_ID, FB_KIND, FB_MESSAGE, FB_CONTEXT } = process.env
+            let ctx = {}
+            try { ctx = JSON.parse(FB_CONTEXT || '{}') } catch {}
+            // Title, labels and layout in English for the developer; the user's own words stay as written.
+            const [word, label] = { bug: ['Bug', 'bug'], wish: ['Wish', 'wish'], question: ['Question', 'question'] }[FB_KIND] ?? ['Wish', 'wish']
+            const firstLine = FB_MESSAGE.split('\n')[0].trim()
+            const title = `${ctx.urgent ? '🚨 Urgent – ' : ''}${word}: ${firstLine.length > 70 ? firstLine.slice(0, 67) + '…' : firstLine}`
+            const who = ctx.nickname ? `from ${ctx.nickname}` : 'without an account'
+            const quote = FB_MESSAGE.split('\n').map((l) => '> ' + l).join('\n')
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
+            const files = [ctx.screenshot && 'screenshot', ctx.snapshot && 'page data', ctx.data && 'their game data (only in the database for 7 days: the question lane reads it with the question key)'].filter(Boolean)
+            const shot = files.length ? `\n\n📎 ${files.join(' and ')}: [attached to the run](${run}); for the agent also as internal comments (\`node scripts/feedback-files.mjs <issue>\`)` : ''
+            const errors = (ctx.errors || []).map((e) => `- ${e.at}: ${e.message}`).join('\n') || '—'
+            const body = [
+              `**${word}** ${who}, app version \`${ctx.version || '?'}\`, page \`${ctx.page || '?'}\``,
+              '',
+              quote + shot,
+              '',
+              '<details><summary>Technical details</summary>',
+              '',
+              `| | |\n|---|---|\n| Device | ${ctx.device || '?'} |\n| Screen | ${ctx.screen || '?'} |\n| Installed as app | ${ctx.installed ? 'yes' : 'no'} |\n| Language / currency | ${ctx.language || '?'} / ${ctx.currency || '?'} |\n| Sync | ${ctx.sync || '?'} |\n| Came from page | ${ctx.from || '?'} |\n| Folders / rows | ${ctx.folders ?? '?'} / ${ctx.entries ?? '?'} |\n| Feedback id | ${FB_ID} |`,
+              '',
+              '**Latest errors in the app**',
+              errors,
+              '</details>',
+            ].join('\n')
+            const labels = [label, 'feedback', ...(ctx.urgent ? ['urgent'] : [])]
+            for (const [name, color] of [[label, { bug: 'd73a4a', wish: 'a2eeef', question: 'd876e3' }[label]], ['feedback', 'c9a24a'], ['urgent', 'b60205']]) {
+              await github.rest.issues.getLabel({ ...context.repo, name }).catch(() =>
+                github.rest.issues.createLabel({ ...context.repo, name, color }))
+            }
+            // Sent again by the database (an earlier run may have made the issue, but not linked it).
+            const mark = `| Feedback id | ${FB_ID} |`
+            const { data: recent } = await github.rest.issues.listForRepo({ ...context.repo, labels: 'feedback', state: 'all', sort: 'created', direction: 'desc', per_page: 50 })
+            const earlier = recent.find((i) => !i.pull_request && (i.body ?? '').includes(mark))
+            if (earlier) {
+              core.notice(`Already there: ${earlier.html_url}`)
+              core.setOutput('issue', String(earlier.number))
+              return
+            }
+            const { data } = await github.rest.issues.create({ ...context.repo, title, body, labels })
+            core.notice(`Created ${data.html_url}`)
+            core.setOutput('issue', String(data.number))
+            core.setOutput('new', 'yes')
+      - name: The owner's own reports are his decisions (label "owner")
+        if: steps.issue.outputs.new == 'yes'
+        env:
+          SECRET: ${{ secrets.FEEDBACK_AGENT_SECRET }}
+          ANON: ${{ secrets.SUPABASE_ANON_KEY }}
+          FB_ID: ${{ inputs.feedback_id }}
+          ISSUE: ${{ steps.issue.outputs.issue }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -n "$SECRET" ] && [ -n "$ANON" ] || exit 0
+          owner=$(curl -fsS "$SUPABASE_URL/rest/v1/rpc/agent_is_owner" -H "apikey: $ANON" -H "Authorization: Bearer $ANON" \
+            -H 'Content-Type: application/json' -d "{\"secret\":\"$SECRET\",\"fid\":$FB_ID}" || echo false)
+          if [ "$owner" = "true" ]; then
+            gh label create owner --color 5319e7 --description "From or for the owner: his decision" --repo "$GITHUB_REPOSITORY" 2>/dev/null || true
+            gh issue edit "$ISSUE" --add-label owner --repo "$GITHUB_REPOSITORY"
+          fi
+      - name: Link the issue, fetch screenshot and page data
+        id: files
+        if: steps.issue.outputs.issue != ''
+        env:
+          SECRET: ${{ secrets.FEEDBACK_AGENT_SECRET }}
+          ANON: ${{ secrets.SUPABASE_ANON_KEY }}
+          FB_ID: ${{ inputs.feedback_id }}
+          ISSUE: ${{ steps.issue.outputs.issue }}
+        run: |
+          [ -n "$SECRET" ] && [ -n "$ANON" ] || { echo "Agent secret not set up"; exit 0; }
+          mkdir -p out
+          curl -fsS "$SUPABASE_URL/rest/v1/rpc/agent_link_issue" -H "apikey: $ANON" -H "Authorization: Bearer $ANON" \
+            -H 'Content-Type: application/json' \
+            -d "{\"secret\":\"$SECRET\",\"fid\":$FB_ID,\"issue\":$ISSUE}" > row.json
+          # More pictures (a draft that collected screenshots on several pages); absent on an older database.
+          curl -fsS "$SUPABASE_URL/rest/v1/rpc/agent_report_pictures" -H "apikey: $ANON" -H "Authorization: Bearer $ANON" \
+            -H 'Content-Type: application/json' -d "{\"secret\":\"$SECRET\",\"fid\":$FB_ID}" > more.json || echo null > more.json
+          node -e '
+            const fs = require("fs"); const [r] = JSON.parse(fs.readFileSync("row.json", "utf8")); let n = 0
+            let more = []; try { more = (JSON.parse(fs.readFileSync("more.json", "utf8")) || []).filter((p) => typeof p === "string" && p.startsWith("data:image/")) } catch {}
+            if (r?.screenshot?.startsWith("data:image/")) { fs.writeFileSync("out/screenshot.jpg", Buffer.from(r.screenshot.split(",")[1], "base64")); n++ }
+            more.forEach((p, i) => { fs.writeFileSync(`out/screenshot-${i + 2}.jpg`, Buffer.from(p.split(",")[1], "base64")); n++ })
+            if (r?.snapshot) { fs.writeFileSync("out/page-data.json", JSON.stringify(r.snapshot, null, 1)); n++ }
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `count=${n}\n`)
+            // The agent sandbox cannot download run attachments, so the same data also goes into
+            // collapsed internal comments on the issue (same audience: repo members; never sent to the app).
+            const parts = []
+            if (r?.snapshot) parts.push(["page-data.json", Buffer.from(JSON.stringify(r.snapshot)).toString("base64")])
+            if (r?.screenshot?.startsWith("data:image/")) parts.push(["screenshot.jpg", r.screenshot.split(",")[1]])
+            more.forEach((p, i) => parts.push([`screenshot-${i + 2}.jpg`, p.split(",")[1]]))
+            const chunks = []
+            for (const [name, b64] of parts) {
+              const n = Math.ceil(b64.length / 60000)
+              for (let i = 0; i < n; i++) chunks.push(`<!-- internal feedback-file ${name} ${i + 1}/${n} -->\n<details><summary>Attachment for the agent: ${name} (${i + 1}/${n})</summary>\n\n\`\`\`\n${b64.slice(i * 60000, (i + 1) * 60000)}\n\`\`\`\n</details>`)
+            }
+            fs.writeFileSync("chunks.json", JSON.stringify(chunks))'
+          rm -f row.json more.json
+      - name: Attach as internal comments
+        if: steps.files.outputs.count > 0 && steps.issue.outputs.new == 'yes'
+        uses: actions/github-script@v9
+        env:
+          ISSUE: ${{ steps.issue.outputs.issue }}
+        with:
+          retries: 3 # a dropped connection to GitHub is tried again
+          script: |
+            const chunks = JSON.parse(require('fs').readFileSync('chunks.json', 'utf8'))
+            for (const body of chunks) await github.rest.issues.createComment({ ...context.repo, issue_number: Number(process.env.ISSUE), body })
+      - uses: actions/upload-artifact@v7
+        if: steps.files.outputs.count > 0
+        with:
+          name: feedback-${{ inputs.feedback_id }}
+          path: out/
+          retention-days: 30

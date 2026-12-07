@@ -1,0 +1,141 @@
+# The full test suite on every pull request. GitHub e-mails you when it fails. Not again on main after
+# a merge: the merge bot only merges a branch that is up to date with main and green for exactly that
+# commit, so main gets the tested code (and the deploy check tests the live app). Run it on main by
+# hand (Run workflow) when needed. Saves GitHub Actions minutes (2,000 a month on the free plan).
+#   1. changes: docs-only changes (docs, the logo, live checks, database migrations, which have their
+#      own checks in migrate.yml) skip the browser tests and finish green in seconds.
+#   2. check (1–2 min): type check, lint, the merge bot's own test, and one build of the app for the tests.
+#   3. e2e: the browser tests split across 3 machines at once, each with its own test servers
+#      (the tests share servers, so on one machine they run one after another). Every test runs at
+#      phone size; the desktop size runs what differs on a wide screen (playwright.config.ts).
+# The merge bot (automerge.yml) starts a run itself after it brings a branch up to date:
+# changes made with the workflow token don't start workflows on their own.
+name: Tests
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  # A newer commit on the same branch (a push, or the merge bot bringing it up to date) makes the
+  # older run pointless, whichever way it was started.
+  group: tests-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    # Only for a change that is ready to merge (label "automerge"), or when started by hand or by the
+    # merge bot (which starts it once that label is there). Pushes to a branch still being tried
+    # (a wish waiting for "passt") cost nothing: every job is skipped, and a skipped run counts as
+    # not tested. Locally the agent runs the tests of the area it touched.
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'automerge')
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 3
+    outputs:
+      app: ${{ steps.files.outputs.app }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - id: files
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          base="$BASE"
+          if [ -z "$base" ] || ! git cat-file -e "$base" 2>/dev/null || [ "$base" = "0000000000000000000000000000000000000000" ]; then
+            base=$(git merge-base origin/main HEAD 2>/dev/null || echo "")
+            [ "$base" = "$(git rev-parse HEAD)" ] && base=""
+          fi
+          files=$([ -n "$base" ] && git diff --name-only "$base" HEAD || echo "ALL")
+          echo "Changed:"; echo "$files" | head -50
+          # Anything outside these needs the browser tests (when unsure: test).
+          if [ "$files" = "ALL" ] || echo "$files" | grep -qvE '^(docs/|brand/|e2e-live/|supabase/|\.github/last-weekly-rebuild$|scripts/restore-backup\.mjs$)|\.md$|^$'; then
+            echo "app=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "app=false" >> "$GITHUB_OUTPUT"; echo "::notice::Only docs and the like changed: no browser tests needed."
+          fi
+
+  check:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npx tsc -b && npx oxlint src
+      - run: node .github/scripts/automerge.test.cjs
+      - run: node .github/scripts/feedback-lang.test.cjs
+      - run: node scripts/feedback-data.test.mjs
+      - run: node scripts/question.test.mjs
+      - run: node scripts/weekly-stats.test.mjs
+      - run: node scripts/migrate-parse.test.mjs
+      - run: node scripts/replay.test.mjs && node scripts/replay.mjs check
+      - run: node scripts/demo-check.mjs
+      - run: node e2e/build.mjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app
+          path: dist/
+          retention-days: 1
+
+  e2e:
+    needs: check
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26, cache: npm }
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@v8
+        with: { name: app, path: dist/ }
+      - id: pw
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      # On GitHub's machines the browser comes from the cache; the self-hosted runner (infra/runner)
+      # has the system parts built in and keeps the browser in its own volume.
+      - uses: actions/cache@v6
+        id: browsers
+        if: runner.environment == 'github-hosted'
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - if: runner.environment == 'github-hosted' && steps.browsers.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - if: runner.environment == 'github-hosted' && steps.browsers.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      - if: runner.environment != 'github-hosted'
+        run: npx playwright install chromium
+      - run: npx playwright test --shard=${{ matrix.shard }}/3
+        env:
+          E2E_PREBUILT: '1'
+      # The demo edition (docs/demo.md): built here, once, on the first machine.
+      - if: matrix.shard == 1
+        run: npx playwright test -c playwright.demo.config.ts
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-report-${{ matrix.shard }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+  # Runs the merge bot started itself (after bringing a branch up to date) don't wake it again when
+  # they finish: GitHub starts no follow-up workflows for the workflow token. So this run tells it.
+  wake-merge-bot:
+    needs: [changes, check, e2e]
+    if: always() && github.event_name == 'workflow_dispatch'
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/automerge.yml/dispatches" -f ref=main

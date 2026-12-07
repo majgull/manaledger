@@ -1,0 +1,50 @@
+# Data the user shared from the inbox when the agent asked (the app's "Ja, teilen" button): a deck, a folder or the
+# whole collection, without prices. Attached to the issue as collapsed internal comments
+# (gzip + base64) for the agent; `node scripts/feedback-files.mjs <issue>` unpacks them.
+# Started by the database (supabase/migrations/20261101T1700_feedback_share_push.sql).
+name: Feedback shared data to issue
+
+on:
+  workflow_dispatch:
+    inputs:
+      share_id: { description: 'Row id in feedback_shares', required: true }
+      issue: { description: 'Issue number', required: true }
+
+permissions:
+  issues: write
+
+env:
+  SUPABASE_URL: https://your-project.supabase.co
+
+jobs:
+  attach:
+    runs-on: ${{ vars.JOBS_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 3
+    steps:
+      - name: Fetch the shared data
+        env:
+          SECRET: ${{ secrets.FEEDBACK_AGENT_SECRET }}
+          ANON: ${{ secrets.SUPABASE_ANON_KEY }}
+          SHARE: ${{ inputs.share_id }}
+        run: |
+          curl -fsS "$SUPABASE_URL/rest/v1/rpc/agent_share" -H "apikey: $ANON" -H "Authorization: Bearer $ANON" \
+            -H 'Content-Type: application/json' -d "{\"secret\":\"$SECRET\",\"share\":$SHARE}" > share.json
+      - uses: actions/github-script@v9
+        env:
+          ISSUE: ${{ inputs.issue }}
+          SHARE: ${{ inputs.share_id }}
+        with:
+          retries: 3 # a dropped connection to GitHub is tried again
+          script: |
+            const fs = require('fs'), zlib = require('zlib')
+            const [s] = JSON.parse(fs.readFileSync('share.json', 'utf8'))
+            fs.unlinkSync('share.json')
+            if (!s) return core.notice('Share not found')
+            const b64 = zlib.gzipSync(JSON.stringify({ scope: s.scope, ...s.data })).toString('base64')
+            const name = `share-${process.env.SHARE}.json.gz`
+            const n = Math.ceil(b64.length / 60000)
+            for (let i = 0; i < n; i++) {
+              const body = `<!-- internal feedback-file ${name} ${i + 1}/${n} -->\n<details><summary>Shared data for the agent: ${s.scope} (${i + 1}/${n})</summary>\n\n\`\`\`\n${b64.slice(i * 60000, (i + 1) * 60000)}\n\`\`\`\n</details>`
+              await github.rest.issues.createComment({ ...context.repo, issue_number: Number(process.env.ISSUE), body })
+            }
+            core.notice(`Attached ${name} in ${n} comment(s)`)

@@ -1,0 +1,116 @@
+# Weekly drift check: the world around the app moves (outside services change their answers, runtimes
+# and actions get deprecated, dependencies get major versions and security fixes). This finds it
+# before users do and hands it to the feedback agent: one issue "Drift check" labelled health + agent,
+# which the agent works through on its daily run (docs/agents/feedback-agent.md). Closed again when
+# nothing is found.
+name: Drift check
+
+on:
+  schedule:
+    - cron: '13 5 * * 3' # Wednesdays 05:13 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  actions: read
+  checks: read
+
+jobs:
+  drift:
+    runs-on: ${{ vars.JOBS_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26, cache: npm }
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Outside services still answer as the app expects
+        id: apis
+        continue-on-error: true
+        run: npx playwright test -c playwright.prod.config.ts e2e-live/apis.prod.spec.ts --retries=2 --reporter=json > apis.json
+      - name: Dependencies
+        run: |
+          npm outdated --json > outdated.json || true
+          npm audit --omit=dev --json > audit.json || true
+          # Packages installed inside workflow steps (npm i …@x.y.z): Dependabot doesn't see these.
+          grep -rhoE "npm i(nstall)? [^|>]*" .github/workflows | grep -oE "[a-z@][a-z0-9@/._-]*@[0-9][0-9.]*" | sort -u | while read -r spec; do
+            pkg=${spec%@*}; latest=$(npm view "$pkg" version 2>/dev/null || echo "?"); echo "$spec $latest"
+          done > pinned.txt || true
+      - name: The database API still takes the workflows' key
+        env:
+          ANON: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -m 20 -X POST https://your-project.supabase.co/rest/v1/rpc/storage_status \
+            -H "apikey: $ANON" -H "Authorization: Bearer $ANON" -H 'Content-Type: application/json' -d '{}')
+          echo "$code" > key.txt
+      - name: Collect findings and open or close the issue
+        uses: actions/github-script@v9
+        with:
+          retries: 3 # a dropped connection to GitHub is tried again
+          script: |
+            const fs = require('fs')
+            const { owner, repo } = context.repo
+            const run = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`
+            const read = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8') || '{}') } catch { return {} } }
+            const found = []
+
+            // 1. Outside services (e2e-live/apis.prod.spec.ts).
+            const failed = []
+            const walk = (s) => { for (const x of s.suites ?? []) walk(x); for (const sp of s.specs ?? []) if (!sp.ok) failed.push(`${sp.title}: ${(sp.tests?.[0]?.results?.at(-1)?.error?.message ?? '').split('\n')[0].slice(0, 200)}`) }
+            walk(read('apis.json'))
+            if (failed.length) found.push(['An outside service answers differently or not at all (adapt the code that reads it, and the contract check in e2e-live/apis.prod.spec.ts)', failed])
+
+            // 2. Deprecation warnings in recent workflow runs.
+            const warn = new Map() // message → the workflows that showed it
+            const { data: runs } = await github.rest.actions.listWorkflowRunsForRepo({ owner, repo, per_page: 30, status: 'completed' })
+            for (const r of runs.workflow_runs) {
+              const { data: jobs } = await github.rest.actions.listJobsForWorkflowRun({ owner, repo, run_id: r.id, per_page: 20 })
+              for (const j of jobs.jobs) {
+                const { data: notes } = await github.rest.checks.listAnnotations({ owner, repo, check_run_id: j.id }).catch(() => ({ data: [] }))
+                for (const n of notes) if (/deprecat|will be removed|will migrate|end of life|no longer supported/i.test(n.message)) {
+                  const msg = n.message.replace(/\s+/g, ' ').slice(0, 220)
+                  warn.set(msg, (warn.get(msg) ?? new Set()).add(r.name))
+                }
+              }
+            }
+            if (warn.size) found.push(['Deprecation warnings in workflow runs (update the workflow, action or call before it stops working)', [...warn].map(([msg, wf]) => `${msg} (${[...wf].sort().join(', ')})`)])
+
+            // 3. Node.js: the version the workflows use, against its end of life.
+            const versions = new Set()
+            for (const f of fs.readdirSync('.github/workflows')) for (const m of fs.readFileSync(`.github/workflows-reference/${f}`, 'utf8').matchAll(/node-version:\s*'?(\d+)/g)) versions.add(m[1])
+            const schedule = await fetch('https://raw.githubusercontent.com/nodejs/Release/main/schedule.json').then((r) => r.json()).catch(() => ({}))
+            const soon = [...versions].filter((v) => schedule[`v${v}`] && Date.parse(schedule[`v${v}`].end) - Date.now() < 180 * 86_400_000).map((v) => `Node ${v} reaches end of life on ${schedule[`v${v}`].end}: move the workflows (and Vercel's Node setting) to the current LTS.`)
+            if (soon.length) found.push(['Runtime', soon])
+
+            // 4. Dependencies: security problems and major versions Dependabot doesn't group.
+            const audit = read('audit.json').vulnerabilities ?? {}
+            const vulns = Object.entries(audit).filter(([, v]) => ['high', 'critical'].includes(v.severity)).map(([k, v]) => `${k}: ${v.severity}${v.fixAvailable ? ' (fix available)' : ''}`)
+            if (vulns.length) found.push(['Security (npm audit, app dependencies)', vulns])
+            const majors = Object.entries(read('outdated.json')).filter(([, v]) => v.current && v.latest && v.current.split('.')[0] !== v.latest.split('.')[0]).map(([k, v]) => `${k}: ${v.current} → ${v.latest}`)
+            if (majors.length) found.push(['Major versions available (Dependabot opens them monthly; this list is for planning)', majors])
+            const pinned = (fs.existsSync('pinned.txt') ? fs.readFileSync('pinned.txt', 'utf8') : '').split('\n').filter(Boolean)
+              .map((l) => l.split(' ')).filter(([spec, latest]) => { const v = spec.slice(spec.lastIndexOf('@') + 1); return latest !== '?' && latest !== v && !latest.startsWith(v + '.') })
+              .map(([spec, latest]) => `${spec} (in a workflow step; latest ${latest})`)
+            if (pinned.length) found.push(['Versions pinned inside workflows (Dependabot and npm audit don\'t see these: update them by hand)', pinned])
+
+            // 5. The key the workflows send to the database (SUPABASE_ANON_KEY): Supabase is retiring the old kind.
+            const key = fs.existsSync('key.txt') ? fs.readFileSync('key.txt', 'utf8').trim() : ''
+            if (key && key !== '200') found.push(['Database API key', [`The database API answers ${key} to the workflows' key (secret SUPABASE_ANON_KEY): the feedback pipeline, merge bot wake-ups and deploy check messages depend on it. Put the publishable key (Supabase → Settings → API Keys) into the secret; this one is for the owner.`]])
+
+            const title = 'Drift check'
+            const { data: open } = await github.rest.issues.listForRepo({ owner, repo, state: 'open', labels: 'health', per_page: 50 })
+            const mine = open.find((i) => i.title === title)
+            if (!found.length) {
+              if (mine) {
+                await github.rest.issues.createComment({ owner, repo, issue_number: mine.number, body: `Nothing found any more (${run}).` })
+                await github.rest.issues.update({ owner, repo, issue_number: mine.number, state: 'closed', state_reason: 'completed' })
+              }
+              return core.notice('No drift found')
+            }
+            const body = `Found by the weekly drift check (${run}). For the feedback agent: work through it on a daily run, one pull request per topic, and tick what's done; owner decisions (money, accounts) go into an internal note and the weekly report.\n\n` +
+              found.map(([h, items]) => `### ${h}\n${items.map((i) => `- [ ] ${i}`).join('\n')}`).join('\n\n')
+            for (const [name, color] of [['health', 'b60205'], ['agent', '1d76db']]) await github.rest.issues.getLabel({ owner, repo, name }).catch(() => github.rest.issues.createLabel({ owner, repo, name, color }))
+            if (mine) await github.rest.issues.update({ owner, repo, issue_number: mine.number, body })
+            else await github.rest.issues.create({ owner, repo, title, body, labels: ['health', 'agent'] })
+            core.warning(`Drift found: ${found.map(([h]) => h).join('; ')}`)

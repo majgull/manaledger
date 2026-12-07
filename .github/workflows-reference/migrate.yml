@@ -1,0 +1,120 @@
+# Database changes from supabase/migrations/, applied automatically and checked.
+#   * Branches: only additive ("expand") changes, so a preview can use them; the live app keeps working.
+#   * main: everything, including changes to existing data ("contract").
+#   * Before: a full dump of the app's schemas (kept 14 days as a run attachment).
+#   * Each change: one transaction with its own checks; then a health check against the live
+#     database, app and API; anything off → its @down section runs at once.
+#   * Problems open a "health" issue (GitHub notifies the owner).
+#   * "Run workflow" with a version undoes that change by hand.
+# Rules for writing migrations: supabase/migrations/README.md.
+name: Database changes
+
+on:
+  push:
+    paths: ['supabase/migrations/**', 'scripts/migrate.mjs', '.github/workflows-reference/migrate.yml']
+  workflow_dispatch:
+    inputs:
+      down: { description: 'Undo this applied change (its version, e.g. 20261101T1700_feedback_share_push)', required: false, default: '' }
+
+concurrency:
+  group: database
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+  SUPABASE_URL: https://your-project.supabase.co
+  SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+  APP_URL: https://your-app.vercel.app
+  BRANCH_FLAG: ${{ github.ref_name != 'main' && '--branch' || '' }}
+
+jobs:
+  migrate:
+    runs-on: ${{ vars.JOBS_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26, cache: npm }
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Set up?
+        id: setup
+        run: |
+          if [ -n "$SUPABASE_DB_URL" ]; then echo "ready=yes" >> "$GITHUB_OUTPUT"
+          else echo "::warning::The GitHub secret SUPABASE_DB_URL is missing (see supabase/migrations/README.md); nothing applied."; echo "ready=no" >> "$GITHUB_OUTPUT"; fi
+      - name: What is pending
+        id: status
+        if: steps.setup.outputs.ready == 'yes'
+        run: node scripts/migrate.mjs status $BRANCH_FLAG
+      - name: Dump before changing anything
+        if: steps.setup.outputs.ready == 'yes' && (steps.status.outputs.pending != '0' || inputs.down != '')
+        run: |
+          mkdir -p dump
+          # pg_dump must be at least the server's version. The self-hosted runner (infra/runner) has a
+          # recent one built in; otherwise take the Docker image of the server's major version.
+          if command -v pg_dump > /dev/null; then
+            major=$(psql "$SUPABASE_DB_URL" -Atc 'show server_version_num' | cut -c1-2)
+            mine=$(pg_dump --version | grep -oE '[0-9]+' | head -1)
+            if [ -n "$major" ] && [ "$mine" -ge "$major" ]; then
+              echo "server: Postgres $major, pg_dump $mine"
+              pg_dump "$SUPABASE_DB_URL" -Fc --no-owner -n public -n prices -n backup -n ops -f dump/before.dump
+              ls -lh dump
+              exit 0
+            fi
+          fi
+          major=$(docker run --rm --network host postgres:17 psql "$SUPABASE_DB_URL" -Atc 'show server_version_num' | cut -c1-2)
+          echo "server: Postgres ${major:-?}"
+          docker run --rm --network host -v "$PWD/dump:/dump" postgres:${major:-17} \
+            pg_dump "$SUPABASE_DB_URL" -Fc --no-owner -n public -n prices -n backup -n ops -f /dump/before.dump
+          ls -lh dump
+      - uses: actions/upload-artifact@v7
+        if: steps.setup.outputs.ready == 'yes' && (steps.status.outputs.pending != '0' || inputs.down != '')
+        with:
+          name: db-before-${{ github.run_id }}
+          path: dump/before.dump
+          retention-days: 14
+      - name: Apply and check
+        if: steps.setup.outputs.ready == 'yes' && steps.status.outputs.pending != '0' && inputs.down == ''
+        env:
+          MIGRATE_REPORT: report.md
+        run: node scripts/migrate.mjs apply $BRANCH_FLAG
+      - name: Undo by hand
+        if: steps.setup.outputs.ready == 'yes' && inputs.down != ''
+        env:
+          MIGRATE_REPORT: report.md
+          VERSION: ${{ inputs.down }}
+        run: node scripts/migrate.mjs down "$VERSION"
+      - name: Phone notification keys (created once, kept in the database vault)
+        if: steps.setup.outputs.ready == 'yes' && inputs.down == ''
+        env:
+          SECRET: ${{ secrets.FEEDBACK_AGENT_SECRET }}
+        run: |
+          rpc() { curl -fsS "$SUPABASE_URL/rest/v1/rpc/$1" -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY" -H 'Content-Type: application/json' -d "$2"; }
+          pub=$(rpc push_public_key '{}' 2>/dev/null || echo unavailable)
+          if [ "$pub" != "null" ]; then echo "Keys: ${pub:0:12}… (nothing to do)"; exit 0; fi
+          [ -n "$SECRET" ] || { echo "::warning::FEEDBACK_AGENT_SECRET missing"; exit 0; }
+          (umask 077; npx -y web-push@4.0.0 generate-vapid-keys --json > keys.json)
+          node -e '
+            const k = JSON.parse(require("fs").readFileSync("keys.json", "utf8"))
+            require("fs").writeFileSync("body.json", JSON.stringify({ secret: process.env.SECRET, pub: k.publicKey, priv: k.privateKey }))'
+          rpc agent_set_push_keys @body.json > /dev/null
+          rm -f keys.json body.json
+          echo "Keys created and stored in the vault."
+      - name: Summary
+        if: always()
+        run: '[ -f report.md ] && cat report.md >> "$GITHUB_STEP_SUMMARY" || true'
+      - name: Open a health issue
+        if: failure()
+        uses: actions/github-script@v9
+        with:
+          retries: 3 # a dropped connection to GitHub is tried again
+          script: |
+            const fs = require('fs')
+            const report = fs.existsSync('report.md') ? fs.readFileSync('report.md', 'utf8') : '(no report: the run stopped before applying anything)'
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
+            const body = `Database change on \`${context.ref.replace('refs/heads/', '')}\` (${context.sha.slice(0, 7)}) needs a look.\n\n${report}\n\nRun, with the dump from right before: ${run}\n\nUndo by hand: Actions → "Database changes" → Run workflow → version.`
+            await github.rest.issues.getLabel({ ...context.repo, name: 'health' }).catch(() => github.rest.issues.createLabel({ ...context.repo, name: 'health', color: 'e99695' }))
+            await github.rest.issues.create({ ...context.repo, title: 'ManaLedger: database change needs a look', body, labels: ['health'] })

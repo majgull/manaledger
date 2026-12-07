@@ -1,0 +1,55 @@
+# A phone notification for an answer the question lane wrote straight into the conversation
+# (public.agent_answer). Started by the database only when the person isn't watching their inbox.
+name: Feedback push
+
+on:
+  workflow_dispatch:
+    inputs:
+      feedback_id: { description: 'The conversation (feedback id)', required: true }
+      text: { description: 'The start of the answer', required: false, default: '' }
+      language: { description: 'Their app language (de or en): the title', required: false, default: 'de' }
+
+permissions: {}
+
+env:
+  SUPABASE_URL: https://your-project.supabase.co
+
+jobs:
+  push:
+    runs-on: ${{ vars.JOBS_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 2
+    steps:
+      - env:
+          SECRET: ${{ secrets.FEEDBACK_AGENT_SECRET }}
+          ANON: ${{ secrets.SUPABASE_ANON_KEY }}
+          FID: ${{ inputs.feedback_id }}
+          TEXT: ${{ inputs.text }}
+          LANG: ${{ inputs.language }}
+        run: |
+          [ -n "$SECRET" ] && [ -n "$ANON" ] || { echo "Agent secret not set up"; exit 0; }
+          npm i --no-save --silent web-push@4.0.0 >/dev/null
+          node -e '
+            // web-push 4 is ESM only: import() works on any Node, require() only on newer ones.
+            const e = process.env, loadPush = import("web-push").then((m) => m.default ?? m)
+            let push
+            const rpc = (fn, args) => fetch(`${e.SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+              method: "POST", headers: { apikey: e.ANON, Authorization: `Bearer ${e.ANON}`, "Content-Type": "application/json" },
+              body: JSON.stringify({ secret: e.SECRET, ...args }) })
+            const text = e.TEXT.replace(/\s+/g, " ").trim()
+            const payload = JSON.stringify({ title: e.LANG === "en" ? "🤖 Answer from the AI assistant" : "🤖 Antwort vom KI-Assistenten", body: text.length > 120 ? text.slice(0, 117) + "…" : text, url: `/inbox/${e.FID}`, tag: `manaledger-fb-${e.FID}` })
+            const pubKey = fetch(`${e.SUPABASE_URL}/rest/v1/rpc/push_public_key`, { method: "POST", headers: { apikey: e.ANON, Authorization: `Bearer ${e.ANON}`, "Content-Type": "application/json" }, body: "{}" })
+            Promise.all([pubKey, rpc("agent_push_key", {})].map((p) => p.then((r) => (r.ok ? r.json() : null))))
+              .then(async ([pub, priv]) => {
+                if (!pub || !priv) { console.log("No notification keys yet"); return [] }
+                push = await loadPush
+                push.setVapidDetails("mailto:noreply@your-app.vercel.app", pub, priv)
+                return rpc("agent_push_targets_for", { question: +e.FID }).then((r) => r.json())
+              })
+              .then(async (subs) => {
+                for (const s of subs) {
+                  await push.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 86400 })
+                    .then(() => console.log("sent"))
+                    .catch(async (err) => { console.log("push failed", err.statusCode); if (err.statusCode === 404 || err.statusCode === 410) await rpc("agent_push_gone", { gone: s.endpoint }) })
+                }
+                console.log(`${subs.length} device(s)`)
+              })'
