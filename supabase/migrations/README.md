@@ -1,6 +1,6 @@
 # Database changes
 
-Every change to the database is a file here. `.github/workflows-reference/migrate.yml` applies it
+Every change to the database is a file here. `.github/workflows/migrate.yml` applies it
 automatically and checks it (`scripts/migrate.mjs` does the work). The older `supabase/*.sql`
 files were applied by hand before this existed; they stay as the record of how things were built.
 
@@ -52,7 +52,7 @@ put answers into `net._http_response` yourself. `scripts/local-db.sh stop` remov
 6. **Problems** open a "health" issue; GitHub notifies you.
 
 Undo by hand: Actions → "Database changes" → Run workflow → enter the version.
-Worse cases: the dump from the run (`pg_restore`), the nightly backups (README → Backups).
+Worse cases: the dump from the run (`pg_restore`), the nightly backups (`scripts/restore-backup.mjs`).
 
 ## Rules that keep the live app working
 

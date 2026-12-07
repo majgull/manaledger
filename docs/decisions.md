@@ -3,6 +3,18 @@
 Why things are the way they are. Newest first; one short record each. Add one when a choice would
 otherwise be made again (or undone) without knowing why.
 
+### 2026-12-07 · A wish merges only after the player answered its preview
+"Passt?" (is this right?) before a wish goes live was only in the agent's instructions, the kind of
+rule the pictures for bug fixes showed can slip. Writing up how the loop works made it plain that
+the page would claim something no code enforced. So the merge bot now holds a player's wish or
+proposal until they have written in the app since its pull request was opened, and takes
+`automerge` off when they haven't, so a "not quite" is read by the agent before anything merges.
+It checks that they answered, not what they said: whether the answer is a yes stays the agent's
+judgment. The owner's own wishes don't wait, and an answer from the owner in the app counts too.
+Against the history: 5 of the 7 players' wishes and proposals merged before this had an answer
+after their pull request; the other 2 were steps of a large feature the owner approved in a
+session outside the app, which now has to come as his answer in the app.
+
 ### 2026-12-07 · The demo is a build of the same code, not a copy
 The public showcase must not freeze, and the friends' app keeps its jokes. A fork or a branch would
 fall behind, and a runtime switch would ship the friends-only parts to strangers. So one codebase,
@@ -227,18 +239,6 @@ Now a part that can't be loaded is replaced by a plain stand-in and the page rel
 version (`src/lib/lazyload.ts`, Vite's `vite:preloadError` too), and any page that fails to render
 says so with "Neu laden" (reload) instead of going blank (`src/components/PageGuard.tsx`).
 
-### 2026-12-07 · A wish merges only after the player answered its preview
-"Passt?" (is this right?) before a wish goes live was only in the agent's instructions, the kind of
-rule the pictures for bug fixes showed can slip. Writing up how the loop works made it plain that
-the page would claim something no code enforced. So the merge bot now holds a player's wish or
-proposal until they have written in the app since its pull request was opened, and takes
-`automerge` off when they haven't, so a "not quite" is read by the agent before anything merges.
-It checks that they answered, not what they said: whether the answer is a yes stays the agent's
-judgment. The owner's own wishes don't wait, and an answer from the owner in the app counts too.
-Against the history: 5 of the 7 players' wishes and proposals merged before this had an answer
-after their pull request; the other 2 were steps of a large feature the owner approved in a
-session outside the app, which now has to come as his answer in the app.
-
 ### 2026-11-02 · No bug fix merges without showing the user the result
 The owner: replies to bug reports said "✅ live" without the before/after pictures that were agreed
 (conversations 52 and 53). The pictures were only in the agent's instructions, and in a hurry it left
@@ -404,3 +404,5 @@ doesn't work at all) go at once and don't count, with their own cap of 5 a day.
 ### 2026-11-01 · Self-hosting: no
 Vercel and Supabase do servers, updates, backups and uptime for free at this size. Self-hosting
 would move that work to the owner. Reconsider when free limits or terms stop fitting.
+(Partly superseded on 2 Nov: the tests can run on a self-hosted runner, see "Free tiers now, the
+own stack later".)

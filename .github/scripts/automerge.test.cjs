@@ -170,7 +170,7 @@ const green = (sha) => ({ [sha]: { status: 'completed', conclusion: 'success', h
   assert.deepStrictEqual(f.log, ['rename label konflikt → conflict', 'create label tests-failing', 'create label needs-update', 'create label needs-pictures', 'create label needs-ok'])
 
   // Behind a main that changed workflow files: the bot may not update it; it asks for it once.
-  const wf = 'refusing to allow a GitHub App to create or update workflow `.github/workflows-reference/x.yml` without `workflows` permission'
+  const wf = 'refusing to allow a GitHub App to create or update workflow `.github/workflows/x.yml` without `workflows` permission'
   f = fake({ prs: [P(15, { body: 'Feedback: #40' })], behind: { s15: true }, tests: green('s15'), updateError: wf })
   await f.go()
   assert.ok(f.log.includes('label #15 needs-update') && f.log.some((l) => l.startsWith('issue ')) && !f.log.includes('merge #15'), f.log.join('\n'))
@@ -218,11 +218,11 @@ const green = (sha) => ({ [sha]: { status: 'completed', conclusion: 'success', h
   assert.ok(f.log.some((l) => l.startsWith('warn #42: merge refused')) && f.log.includes('merge #43'), f.log.join('\n'))
 
   // Behind main only by files the tests don't cover: its green run counts, merged without a retest.
-  f = fake({ prs: [P(50)], behind: { s50: ['docs/x.md', 'README.md', 'supabase/migrations/a.sql', 'e2e-live/apis.prod.spec.ts', '.github/workflows-reference/deploy.yml', '.github/last-weekly-rebuild'] }, tests: green('s50') })
+  f = fake({ prs: [P(50)], behind: { s50: ['docs/x.md', 'README.md', 'supabase/migrations/a.sql', 'e2e-live/apis.prod.spec.ts', '.github/workflows/deploy.yml', '.github/last-weekly-rebuild'] }, tests: green('s50') })
   await f.go()
   assert.ok(f.log.includes('merge #50') && !f.log.includes('update #50'), f.log.join('\n'))
   // …but the tests' own workflow, the bot's scripts, tests and app code do count.
-  for (const file of ['.github/workflows-reference/ci.yml', '.github/scripts/automerge.cjs', 'e2e/search.spec.ts', 'src/lib/store.ts', 'package-lock.json']) {
+  for (const file of ['.github/workflows/ci.yml', '.github/scripts/automerge.cjs', 'e2e/search.spec.ts', 'src/lib/store.ts', 'package-lock.json']) {
     f = fake({ prs: [P(51)], behind: { s51: ['docs/x.md', file] }, tests: green('s51') })
     await f.go()
     assert.deepStrictEqual(f.log, ['update #51', 'dispatch ci.yml@b51'], file)

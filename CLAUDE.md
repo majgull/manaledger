@@ -1,3 +1,6 @@
+<!-- The rules every agent session in the private repository starts with, as they are; addresses
+     replaced, see README.md. -->
+
 # ManaLedger: working on this repository
 
 ManaLedger is a German-language Magic: The Gathering collection, scanner and deck app (installable web
@@ -47,8 +50,9 @@ checked; read [docs/README.md](docs/README.md) for the map.
   are read from the issue (`node scripts/feedback-files.mjs <n>`) into /tmp only.
 - **What users see:** no names of real people anywhere on the website or in replies to users
   (say „wir“, we). The one exception, the owner's decision: "How it's made" (`/replays`) links the
-  owner's pseudonymous GitHub account (majgull) as its author. Replies to users start with `<!-- ai -->` (the app shows them as „🤖 KI-Assistent
-  (Claude)“, AI assistant); notes only for the owner start with `<!-- internal -->`.
+  owner's pseudonymous GitHub account (majgull) as its author. Replies to users start with
+  `<!-- ai -->` (the app shows them as „🤖 KI-Assistent (Claude)“, AI assistant); notes only for
+  the owner start with `<!-- internal -->`.
 - **Hidden extras** (jokes, sounds, easter eggs, issues labelled `surprise`)
   never appear in "Was ist neu" (`src/lib/whatsnew.ts`) and are never mentioned to users. They
   stay out of the **demo edition** (a public showcase of the app, [docs/demo.md](docs/demo.md)):
@@ -87,7 +91,7 @@ src/lib/inbox.ts       the feedback inbox and pipeline status; feedback.ts repor
 src/lib/i18n.ts        all UI text (English keys, German values)
 server/sync-server.mjs the self-hostable sync server
 supabase/              database: older setup files (applied by hand) and migrations/ (automatic)
-.github/workflows-reference/     tests, merge bot, deploy check, migrations, feedback pipeline, backups, maintenance
+.github/workflows/     tests, merge bot, deploy check, migrations, feedback pipeline, backups, maintenance
 .github/scripts/       the merge bot's rules (+ offline test), helpers for workflows
 scripts/               build helpers, feedback-files / feedback-attach (agent), migrate, local-db, restore-backup
 e2e/                   Playwright tests (mock Scryfall, own sync server); e2e-live/ checks against the real site

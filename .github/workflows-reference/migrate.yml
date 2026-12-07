@@ -11,7 +11,7 @@ name: Database changes
 
 on:
   push:
-    paths: ['supabase/migrations/**', 'scripts/migrate.mjs', '.github/workflows-reference/migrate.yml']
+    paths: ['supabase/migrations/**', 'scripts/migrate.mjs', '.github/workflows/migrate.yml']
   workflow_dispatch:
     inputs:
       down: { description: 'Undo this applied change (its version, e.g. 20261101T1700_feedback_share_push)', required: false, default: '' }

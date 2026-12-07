@@ -91,7 +91,7 @@ async function pool(items, n, fn) {
 }
 
 function anonKey() {
-  const wf = readFileSync(fileURLToPath(new URL('../.github/workflows-reference/maintenance.yml', import.meta.url)), 'utf8')
+  const wf = readFileSync(fileURLToPath(new URL('../.github/workflows/maintenance.yml', import.meta.url)), 'utf8')
   return /SUPABASE_KEY: (\S+)/.exec(wf)?.[1]
 }
 

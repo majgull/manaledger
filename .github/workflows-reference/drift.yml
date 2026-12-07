@@ -78,7 +78,7 @@ jobs:
 
             // 3. Node.js: the version the workflows use, against its end of life.
             const versions = new Set()
-            for (const f of fs.readdirSync('.github/workflows')) for (const m of fs.readFileSync(`.github/workflows-reference/${f}`, 'utf8').matchAll(/node-version:\s*'?(\d+)/g)) versions.add(m[1])
+            for (const f of fs.readdirSync('.github/workflows')) for (const m of fs.readFileSync(`.github/workflows/${f}`, 'utf8').matchAll(/node-version:\s*'?(\d+)/g)) versions.add(m[1])
             const schedule = await fetch('https://raw.githubusercontent.com/nodejs/Release/main/schedule.json').then((r) => r.json()).catch(() => ({}))
             const soon = [...versions].filter((v) => schedule[`v${v}`] && Date.parse(schedule[`v${v}`].end) - Date.now() < 180 * 86_400_000).map((v) => `Node ${v} reaches end of life on ${schedule[`v${v}`].end}: move the workflows (and Vercel's Node setting) to the current LTS.`)
             if (soon.length) found.push(['Runtime', soon])

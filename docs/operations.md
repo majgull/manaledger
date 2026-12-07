@@ -133,7 +133,7 @@ canceled and errored deployments as briefly as possible. On 2 Nov 2026 Vercel wa
   Database changes are not undone by a revert (they're additive first, so the old app still fits).
 - **Database change failed:** the run's summary says what and whether it was undone. Undo one by hand:
   Actions → "Database changes" → Run workflow → version. Worse: the run's dump (`pg_restore`), or the
-  nightly backups (README → Backups and restoring).
+  nightly backups (`scripts/restore-backup.mjs`).
 - **Replies don't show in the app:** Actions → "Feedback resync" → Run workflow.
 - **The agent doesn't answer:** the task's run history at claude.ai/code/routines; Nachrichten shows
   when the last wake-up was refused (Claude allowance used up); the vault needs `routine_fire_url` and

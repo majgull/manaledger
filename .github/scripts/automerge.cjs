@@ -1,4 +1,4 @@
-// The merge bot (run by .github/workflows-reference/automerge.yml). GitHub's own auto-merge and branch
+// The merge bot (run by .github/workflows/automerge.yml). GitHub's own auto-merge and branch
 // protection need a paid plan for private repositories, so this does the same job:
 //
 //   * Pull requests labelled "automerge" are merged (squash) once their branch contains the latest

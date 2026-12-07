@@ -28,7 +28,7 @@ if (!file) {
 const raw = readFileSync(file)
 const backup = JSON.parse((file.endsWith('.gz') ? gunzipSync(raw) : raw).toString('utf8'))
 if (!Array.isArray(backup.records) || !Array.isArray(backup.users)) {
-  console.error('This does not look like a Manaledger backup (records/users missing).')
+  console.error('This does not look like a ManaLedger backup (records/users missing).')
   process.exit(1)
 }
 
@@ -48,7 +48,7 @@ let tag = 'manaledger'
 const json = JSON.stringify(rows)
 while (json.includes(`$${tag}$`)) tag += 'x'
 
-process.stdout.write(`-- Manaledger restore from ${backup.taken_at}${onlyUser ? ` for ${onlyUser}` : ''}
+process.stdout.write(`-- ManaLedger restore from ${backup.taken_at}${onlyUser ? ` for ${onlyUser}` : ''}
 begin;
 with backup as (
   select * from jsonb_to_recordset($${tag}$${json}$${tag}$::jsonb)

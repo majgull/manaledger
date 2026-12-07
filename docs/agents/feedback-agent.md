@@ -22,7 +22,7 @@ question lane's way (`scripts/question.mjs`) unless it needs more than an answer
 
 ## Context
 
-ManaLedger is a German-UI Magic: The Gathering collection, scanner and deck web app (private GitHub repo
+ManaLedger is a German-UI Magic: The Gathering collection, scanner and deck web app (GitHub repo
 majgull/manaledger, live at https://your-app.vercel.app, deployed after each merge to main;
 GitHub Actions runs the Playwright tests). Its users write from the app (the 💬 button on every page):
 a bug, a wish or a question. Each becomes a GitHub issue labelled "feedback" plus "bug", "wish" or

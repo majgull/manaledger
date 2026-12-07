@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
   push: # re-check right after this file changes
     branches: [main]
-    paths: ['.github/workflows-reference/maintenance.yml']
+    paths: ['.github/workflows/maintenance.yml']
 
 permissions:
   contents: write

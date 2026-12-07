@@ -1,5 +1,5 @@
 -- Sends every new feedback report to GitHub, where the workflow
--- .github/workflows-reference/feedback-issue.yml turns it into an issue.
+-- .github/workflows/feedback-issue.yml turns it into an issue.
 --
 -- One-time setup (the README explains where to get the token):
 --   1. Run this whole file in the SQL editor.

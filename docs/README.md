@@ -13,6 +13,7 @@ How ManaLedger works, for the people and agents who work on it. Start with [CLAU
 | [replays.md](replays.md) | `/replays`: how the app is made (who does what, the way to live, the rules) and real conversations shown as what the player saw next to what happened behind it; making one, and what it may hold |
 | [decisions.md](decisions.md) | Why things are the way they are (short decision records) |
 | [agents/feedback-agent.md](agents/feedback-agent.md) | The feedback agent's instructions: bugs, wishes, questions, proposals (its scheduled task reads them) |
+| [agents/question-agent.md](agents/question-agent.md) | The question lane: questions answered within minutes, with the player's data and sources |
 | [agents/ideas-agent.md](agents/ideas-agent.md) | The ideas round every two weeks: from recent questions and wishes to proposals users shape with us |
 | [../supabase/migrations/README.md](../supabase/migrations/README.md) | How to write a database change |
 | [../README.md](../README.md) | What this public copy is and what it leaves out |

@@ -30,9 +30,9 @@ const STEPS = ['reading', 'data', 'web', 'thinking', 'writing']
 /** The publishable key: public by design (it ships inside the app); kept in one place. */
 function anonKey() {
   if (process.env.SUPABASE_ANON_KEY) return process.env.SUPABASE_ANON_KEY
-  const wf = readFileSync(fileURLToPath(new URL('../.github/workflows-reference/maintenance.yml', import.meta.url)), 'utf8')
+  const wf = readFileSync(fileURLToPath(new URL('../.github/workflows/maintenance.yml', import.meta.url)), 'utf8')
   const m = /SUPABASE_KEY: (\S+)/.exec(wf)
-  if (!m) throw new Error('No publishable key in .github/workflows-reference/maintenance.yml')
+  if (!m) throw new Error('No publishable key in .github/workflows/maintenance.yml')
   return m[1]
 }
 

@@ -1,7 +1,7 @@
 -- Automatic backups, nightly at 02:13 UTC:
 --  1. a snapshot inside the database (kept 3 days) against sync bugs;
 --  2. an off-site copy: the database hands the GitHub workflow
---     .github/workflows-reference/backup.yml a one-time key (valid 30 minutes); the
+--     .github/workflows/backup.yml a one-time key (valid 30 minutes); the
 --     workflow fetches the backup with it and stores it gzipped on the
 --     "backups" branch of the private repo (kept 30 days).
 -- No long-lived password is stored in GitHub. Restore: see README.
