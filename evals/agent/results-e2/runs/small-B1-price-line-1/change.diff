@@ -1,0 +1,96 @@
+diff --git a/e2e/chartticks.spec.ts b/e2e/chartticks.spec.ts
+new file mode 100644
+index 0000000..01a6bf4
+--- /dev/null
++++ b/e2e/chartticks.spec.ts
+@@ -0,0 +1,19 @@
++import { expect, test } from '@playwright/test'
++import { ticks } from '../src/lib/ticks'
++
++// The price chart maps values with the first and last tick: every value must fit between them.
++test('chart axis ticks always cover the whole series', () => {
++  const cases: [number, number][] = [
++    [0, 10.3], // peak between two ticks (0, 5, 10 used to be the scale)
++    [1.9, 10.3],
++    [0.95, 1.2],
++    [3, 3],
++    [0, 100],
++    [12.34, 97.6],
++  ]
++  for (const [min, max] of cases) {
++    const t = ticks(min, max)
++    expect(t[0], `${min}..${max}`).toBeLessThanOrEqual(min)
++    expect(t[t.length - 1], `${min}..${max}`).toBeGreaterThanOrEqual(max)
++  }
++})
+diff --git a/src/components/Charts.tsx b/src/components/Charts.tsx
+index 71a4c07..6841cc7 100644
+--- a/src/components/Charts.tsx
++++ b/src/components/Charts.tsx
+@@ -2,6 +2,7 @@
+ // marks, hairline grid, hover tooltips, and a table view for every chart.
+ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+ import { useT, locale } from '../lib/i18n'
++import { ticks } from '../lib/ticks'
+ 
+ function useWidth<T extends HTMLElement>(): [React.RefObject<T | null>, number] {
+   const ref = useRef<T | null>(null)
+@@ -18,17 +19,6 @@ function useWidth<T extends HTMLElement>(): [React.RefObject<T | null>, number]
+   return [ref, w]
+ }
+ 
+-/** Clean axis ticks (1, 2, 2.5, 5 × 10^n). */
+-function ticks(min: number, max: number, count = 4): number[] {
+-  if (max === min) max = min + 1
+-  const raw = (max - min) / count
+-  const mag = 10 ** Math.floor(Math.log10(raw))
+-  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? raw
+-  const out: number[] = []
+-  for (let v = Math.floor(min / step) * step; v <= max + step * 0.001; v += step) out.push(Math.round(v * 1e6) / 1e6)
+-  return out
+-}
+-
+ export interface LinePoint {
+   t: number
+   v: number
+diff --git a/src/lib/ticks.ts b/src/lib/ticks.ts
+new file mode 100644
+index 0000000..140af0e
+--- /dev/null
++++ b/src/lib/ticks.ts
+@@ -0,0 +1,15 @@
++/**
++ * Clean axis ticks (1, 2, 2.5, 5 × 10^n). The first tick is at or below `min`,
++ * the last one at or above `max`, so every value of the series fits the scale.
++ */
++export function ticks(min: number, max: number, count = 4): number[] {
++  if (max === min) max = min + 1
++  const raw = (max - min) / count
++  const mag = 10 ** Math.floor(Math.log10(raw))
++  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? raw
++  const out: number[] = []
++  for (let v = Math.floor(min / step) * step; v <= max + step * 0.001; v += step) out.push(Math.round(v * 1e6) / 1e6)
++  // The peak may lie between the last tick and `max`: add one more tick above it.
++  if (out[out.length - 1] < max - step * 0.001) out.push(Math.round((out[out.length - 1] + step) * 1e6) / 1e6)
++  return out
++}
+diff --git a/src/lib/whatsnew.ts b/src/lib/whatsnew.ts
+index b1a169b..fa8d5a3 100644
+--- a/src/lib/whatsnew.ts
++++ b/src/lib/whatsnew.ts
+@@ -23,6 +23,7 @@ export const RELEASES: Release[] = [
+     quiet: true,
+     items: {
+       de: [
++        { text: 'Kartenseite: Die Preislinie ragt nicht mehr über das Diagramm hinaus, auch wenn der höchste Preis zwischen zwei Achsenwerten liegt.' },
+         { text: 'Suche: Findest du eine Karte über ihren deutschen Namen, öffnet sich jetzt ihr deutscher Druck mit deutschem Text.' },
+         { text: 'Suche: Nur ein Zeichen wie „!“ oder „ä“ zeigt keine wahllosen Karten mehr, sondern einen kurzen Hinweis.' },
+         { text: 'Kartenseite: Kommst du über „Kartendetails öffnen“ zu deiner Karte, wird ein Druck, den du dort antippst, jetzt für diese Karte gespeichert und steht auch im Ordner. Bei mehreren gleichen Karten gilt er für eine, mit „Alle“ für alle.' },
+@@ -44,6 +45,7 @@ export const RELEASES: Release[] = [
+         { text: 'Mit ← oben schließt du jetzt zuerst ein offenes Fenster, statt die Seite zu verlassen.' },
+       ],
+       en: [
++        { text: 'Card page: the price line no longer sticks out above the chart when the highest price falls between two axis values.' },
+         { text: 'Search: when you find a card by its German name, its German printing with German text now opens.' },
+         { text: 'Search: a single character like “!” or “ä” no longer shows random cards, just a short hint.' },
+         { text: 'Card page: when you come to your card through “Open card details”, a printing you tap there is now saved for that card and shows in the folder too. With several identical cards it applies to one, with “All” to all of them.' },

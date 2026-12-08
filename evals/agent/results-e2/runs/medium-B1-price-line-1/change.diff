@@ -1,0 +1,67 @@
+diff --git a/e2e/stats.spec.ts b/e2e/stats.spec.ts
+index fe49ff0..d7c957a 100644
+--- a/e2e/stats.spec.ts
++++ b/e2e/stats.spec.ts
+@@ -142,3 +142,27 @@ test('example collection without an account: a made-up, labelled value history,
+   await expect(page.getByTestId('cardmarket')).toBeVisible()
+   await expect(page.getByTestId('price-history')).toHaveCount(0)
+ })
++
++test('price chart: the line stays inside the chart on every card and period', async ({ page, context }) => {
++  await freshDevice(context)
++  const names = ['Sol Ring', 'Lightning Bolt', 'Shivan Dragon', 'Counterspell']
++  await seed(
++    page,
++    [{ id: 'demo1', kind: 'binder', name: 'Beispiel', demo: true }],
++    names.map((n, i) => ({ id: `d${i}`, folderId: 'demo1', card: card(n), qty: 1, foil: false, condition: 'NM', addedAt: Date.now() })) as never,
++  )
++  for (const n of names) {
++    await page.goto(`/card/${card(n).id}`)
++    const chart = page.getByTestId('price-history')
++    await expect(chart.locator('svg[role=img]')).toBeVisible()
++    for (const range of ['30 Tage', '90 Tage', '1 Jahr', 'Alle']) {
++      await chart.getByRole('button', { name: range, exact: true }).click()
++      const [top, lineTop] = await chart.locator('svg[role=img]').evaluate((svg) => {
++        const grid = [...svg.querySelectorAll('line.grid')].map((l) => Number(l.getAttribute('y1')))
++        const line = (svg.querySelector('path.line') as SVGGraphicsElement).getBBox()
++        return [Math.min(...grid), line.y]
++      })
++      expect(lineTop, `${n} ${range}`).toBeGreaterThanOrEqual(top - 0.5)
++    }
++  }
++})
+diff --git a/src/components/Charts.tsx b/src/components/Charts.tsx
+index 71a4c07..46257e1 100644
+--- a/src/components/Charts.tsx
++++ b/src/components/Charts.tsx
+@@ -25,7 +25,9 @@ function ticks(min: number, max: number, count = 4): number[] {
+   const mag = 10 ** Math.floor(Math.log10(raw))
+   const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? raw
+   const out: number[] = []
+-  for (let v = Math.floor(min / step) * step; v <= max + step * 0.001; v += step) out.push(Math.round(v * 1e6) / 1e6)
++  // The last tick must reach the maximum, or the line pokes out of the top of the chart.
++  const top = Math.ceil(max / step - 1e-9) * step
++  for (let v = Math.floor(min / step) * step; v <= top + step * 0.001; v += step) out.push(Math.round(v * 1e6) / 1e6)
+   return out
+ }
+ 
+diff --git a/src/lib/whatsnew.ts b/src/lib/whatsnew.ts
+index b1a169b..eaf0d29 100644
+--- a/src/lib/whatsnew.ts
++++ b/src/lib/whatsnew.ts
+@@ -42,6 +42,7 @@ export const RELEASES: Release[] = [
+         { text: 'Import und Export: Karten, die beim Import auf Englisch bleiben mussten, gehen beim Export für ManaBox wieder in der Sprache aus deiner Datei raus. Ein Doppeltipp auf „Importieren“ schließt das Ergebnis nicht mehr, bevor du es lesen kannst.' },
+         { text: 'Synchronisieren: Ist etwas zu groß dafür, sagen wir dir das jetzt einmal direkt; es bleibt auf deinem Gerät gespeichert und wird nicht bei jedem Start erneut versucht.' },
+         { text: 'Mit ← oben schließt du jetzt zuerst ein offenes Fenster, statt die Seite zu verlassen.' },
++        { text: 'Preisverlauf: Die Linie ragt oben nicht mehr über das Diagramm hinaus.' },
+       ],
+       en: [
+         { text: 'Search: when you find a card by its German name, its German printing with German text now opens.' },
+@@ -63,6 +64,7 @@ export const RELEASES: Release[] = [
+         { text: 'Import and export: cards that had to stay English on import go out again in your file’s language when exported for ManaBox. A double tap on “Import” no longer closes the result before you can read it.' },
+         { text: 'Sync: if something is too big for it, we now tell you once, directly; it stays saved on your device and isn’t retried at every start.' },
+         { text: '← at the top now first closes an open window instead of leaving the page.' },
++        { text: 'Price history: the line no longer pokes out of the top of the chart.' },
+       ],
+     },
+   },

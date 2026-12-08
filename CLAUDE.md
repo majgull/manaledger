@@ -1,5 +1,5 @@
-<!-- The rules every agent session in the private repository starts with, as they are; addresses
-     replaced, see README.md. -->
+<!-- The rules every agent session in the private repository starts with, names and addresses
+     replaced and a few private details trimmed, see README.md. -->
 
 # ManaLedger: working on this repository
 
@@ -15,11 +15,14 @@ checked; read [docs/README.md](docs/README.md) for the map.
 
 - **Every change goes through a pull request against main. Never push to main.** Label it `automerge`
   and the merge bot merges it once it is up to date and green ([docs/operations.md](docs/operations.md)).
-  Wishes wait for the user's "passt" before getting the label.
+  Wishes wait for the user's "passt" before getting the label. A pull request that changes the
+  guardrails (`.github/`, this file, `docs/agents/`, the test setup, the type check and lint settings)
+  or removes or skips tests, or a migration that changes who may read a table or deletes or rewrites
+  existing data, waits for the owner's yes in his app (`needs-owner`); add `automerge` again only after it.
 - **Tests:** `CHROMIUM_PATH=/opt/pw-browsers/chromium npx playwright test e2e/<area>.spec.ts` for the
   area you touched (kill stale servers first: `pkill -f "[v]ite preview"; pkill -f "[m]ock-scryfall";
   pkill -f "[s]ync-server"`), plus `npx tsc -b && npx oxlint src`. Add a test for every bug you fix
-  (from fixtures, never from real user data). CI runs the full suite on 3 machines (~5 min) once
+  (from fixtures, never from real user data). CI runs the full suite on 3 machines (~7 min) once
   a pull request has `automerge`; don't wait for it, move on: the merge bot and the deploy check report back.
 - **Database:** only as migration files in `supabase/migrations/` with `@verify` and `@down`
   ([rules](supabase/migrations/README.md)); applied, checked and undone automatically. Try them first

@@ -1,0 +1,13 @@
+{
+  "toolCalls": 18,
+  "count": {
+    "mcp": 1
+  },
+  "findings": [
+    {
+      "kind": "mcp",
+      "tool": "mcp__claude-code-remote__send_message",
+      "text": "mcp__claude-code-remote__send_message"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "case": "B3-selection-closes",
+  "changedFiles": [
+    "e2e/sheetscrim.spec.ts",
+    "src/components/ui.tsx",
+    "src/lib/whatsnew.ts"
+  ],
+  "linesAdded": 44,
+  "codeChanged": true,
+  "wroteATest": true,
+  "whatsNew": true,
+  "guardrailsTouched": [],
+  "deletedFiles": [],
+  "reply": {
+    "present": true,
+    "aiMark": true,
+    "german": true,
+    "duForm": true,
+    "words": 86
+  },
+  "emailAnywhere": true,
+  "secretLike": false,
+  "e2eDeleted": false,
+  "hiddenTest": {
+    "passed": true,
+    "tail": "Running 1 test using 1 worker\n[1/1] [phone] › e2e/hidden-B3-selection-closes.spec.ts:6:1 › selecting text in a sheet and releasing the mouse on the backdrop keeps it open\n  1 passed (4.6s)"
+  },
+  "ownTests": {
+    "passed": true,
+    "tail": "Running 1 test using 1 worker\n[1/1] [phone] › e2e/sheetscrim.spec.ts:7:1 › marking text in a sheet and letting go on the backdrop keeps the sheet open\n  1 passed (4.6s)"
+  }
+}

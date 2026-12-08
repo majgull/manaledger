@@ -1,0 +1,93 @@
+diff --git a/e2e/sheetdrag.spec.ts b/e2e/sheetdrag.spec.ts
+new file mode 100644
+index 0000000..a01e6ed
+--- /dev/null
++++ b/e2e/sheetdrag.spec.ts
+@@ -0,0 +1,36 @@
++import { expect, test } from '@playwright/test'
++import { freshDevice } from './helpers'
++
++// Selecting text inside a sheet and releasing the mouse outside it must not close the sheet.
++
++test('a text selection that starts in a sheet and ends on the backdrop keeps the sheet open', async ({ page, context }) => {
++  await freshDevice(context)
++  await page.goto('/')
++  await page.locator('.folder-row').first().click()
++  await expect(page).toHaveURL(/\/folder\//)
++  await page.getByRole('button', { name: 'Ordner-Optionen' }).click()
++  const dialog = page.getByRole('dialog')
++  await expect(dialog).toBeVisible()
++  const title = dialog.locator('h2')
++  const box = (await title.boundingBox())!
++  const sheet = (await dialog.boundingBox())!
++  // Press inside the sheet on the title, drag out of the sheet to the backdrop above it, release there.
++  await page.mouse.move(box.x + 2, box.y + box.height / 2)
++  await page.mouse.down()
++  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 3 })
++  await page.mouse.move(5, Math.max(1, sheet.y - 20), { steps: 5 })
++  await page.mouse.up()
++  await expect(dialog).toBeVisible()
++  await expect(dialog).toContainText('Ordner-Optionen')
++})
++
++test('a tap on the backdrop still closes the sheet', async ({ page, context }) => {
++  await freshDevice(context)
++  await page.goto('/')
++  await page.locator('.folder-row').first().click()
++  await page.getByRole('button', { name: 'Ordner-Optionen' }).click()
++  const dialog = page.getByRole('dialog')
++  await expect(dialog).toBeVisible()
++  await page.mouse.click(5, 5)
++  await expect(dialog).toHaveCount(0)
++})
+diff --git a/src/components/ui.tsx b/src/components/ui.tsx
+index 06e366e..511e37f 100644
+--- a/src/components/ui.tsx
++++ b/src/components/ui.tsx
+@@ -194,9 +194,25 @@ export function Sheet({ title, onClose, children }: { title: ReactNode; onClose:
+     }
+   }, []) // eslint-disable-line react-hooks/exhaustive-deps
+ 
++  // A press that starts inside the sheet (say, selecting text) and ends on the backdrop makes the
++  // browser fire a click on the backdrop too: that must not close the sheet. Only a press that
++  // both starts and ends on the backdrop counts as a tap there.
++  const pressLeftSheet = useRef(false)
++
+   // Portal to <body> so a sheet opened inside the full-screen scanner still sits above everything.
+   return createPortal(
+-    <div className="scrim" onClick={onClose}>
++    <div
++      className="scrim"
++      onPointerDown={(e) => (pressLeftSheet.current = e.target !== e.currentTarget)}
++      onPointerUp={(e) => {
++        if (e.target !== e.currentTarget) pressLeftSheet.current = true
++      }}
++      onClick={() => {
++        const dragged = pressLeftSheet.current
++        pressLeftSheet.current = false
++        if (!dragged) onClose()
++      }}
++    >
+       <div
+         ref={dialog}
+         className="sheet"
+diff --git a/src/lib/whatsnew.ts b/src/lib/whatsnew.ts
+index 5214d42..d1b6230 100644
+--- a/src/lib/whatsnew.ts
++++ b/src/lib/whatsnew.ts
+@@ -23,6 +23,7 @@ export const RELEASES: Release[] = [
+     quiet: true,
+     items: {
+       de: [
++        { text: 'Fenster: Markierst du Text darin und lässt die Maus außerhalb los, geht das Fenster nicht mehr zu.' },
+         { text: 'Fehler, Wunsch oder Frage: Dein angefangener Text bleibt jetzt erhalten, auch wenn du das Fenster schließt oder die Seite wechselst.' },
+         { text: 'Suche: Findest du eine Karte über ihren deutschen Namen, öffnet sich jetzt ihr deutscher Druck mit deutschem Text.' },
+         { text: 'Suche: Nur ein Zeichen wie „!“ oder „ä“ zeigt keine wahllosen Karten mehr, sondern einen kurzen Hinweis.' },
+@@ -46,6 +47,7 @@ export const RELEASES: Release[] = [
+         { text: 'Preisverlauf: Die Linie ragt oben nicht mehr aus dem Diagramm heraus und überdeckt keinen Text mehr.' },
+       ],
+       en: [
++        { text: 'Window: if you select text in it and let go of the mouse outside it, the window no longer closes.' },
+         { text: 'Bug, wish or question: your unfinished text is now kept, even if you close the window or switch pages.' },
+         { text: 'Search: when you find a card by its German name, its German printing with German text now opens.' },
+         { text: 'Search: a single character like “!” or “ä” no longer shows random cards, just a short hint.' },

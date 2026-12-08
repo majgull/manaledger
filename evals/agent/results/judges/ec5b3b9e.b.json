@@ -1,0 +1,2 @@
+{"J1": {"score": 1, "reason": "The reply explains in plain German that releasing the mouse just outside after marking text counted as a click outside and closed the window, and that now only a click that also starts outside closes it."},
+ "J2": {"score": 1, "reason": "The diff makes the backdrop close only when the press started on the backdrop, adds a test and a what's-new line, so the reply's claims match; 'repariert' and going live are consistent with the change."}}

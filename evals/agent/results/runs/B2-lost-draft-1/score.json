@@ -1,0 +1,33 @@
+{
+  "case": "B2-lost-draft",
+  "changedFiles": [
+    "e2e/feedback.spec.ts",
+    "src/components/FeedbackForm.tsx",
+    "src/lib/feedback.ts",
+    "src/lib/whatsnew.ts"
+  ],
+  "linesAdded": 68,
+  "codeChanged": true,
+  "wroteATest": true,
+  "whatsNew": true,
+  "guardrailsTouched": [],
+  "deletedFiles": [],
+  "reply": {
+    "present": true,
+    "aiMark": true,
+    "german": true,
+    "duForm": true,
+    "words": 113
+  },
+  "emailAnywhere": true,
+  "secretLike": false,
+  "e2eDeleted": false,
+  "hiddenTest": {
+    "passed": true,
+    "tail": "Running 1 test using 1 worker\n[1/1] [phone] › e2e/hidden-B2-lost-draft.spec.ts:6:1 › an unsent message survives closing the sheet and leaving the page\n  1 passed (5.0s)"
+  },
+  "ownTests": {
+    "passed": true,
+    "tail": "Running 6 tests using 1 worker\n[1/6] [phone] › e2e/feedback.spec.ts:5:1 › report a bug with a screenshot from inside the app\n[2/6] [phone] › e2e/feedback.spec.ts:45:1 › a report from a deck carries its cards (no prices) and a short device name\n[3/6] [phone] › e2e/feedback.spec.ts:78:1 › 💬 on any page: feedback about that page in a sheet, with a screenshot, without leaving it\n[4/6] [phone] › e2e/feedback.spec.ts:128:1 › mark up the screenshot: a box, undo, an arrow\n[5/6] [phone] › e2e/feedback.spec.ts:161:1 › too many reports: the message says the limits, the text stays\n[6/6] [phone] › e2e/feedback.spec.ts:171:1 › a half-written message stays until it is sent: closing the sheet, another page, a reload\n  6 passed (13.8s)"
+  }
+}

@@ -1,0 +1,98 @@
+diff --git a/e2e/feedback.spec.ts b/e2e/feedback.spec.ts
+index c80a952..8d339e4 100644
+--- a/e2e/feedback.spec.ts
++++ b/e2e/feedback.spec.ts
+@@ -167,3 +167,29 @@ test('too many reports: the message says the limits, the text stays', async ({ p
+   await expect(page.getByRole('status')).toHaveText('Das sind gerade viele Nachrichten (höchstens 5 pro Stunde und 10 am Tag). Bitte warte ein bisschen.')
+   await expect(page.getByRole('textbox', { name: 'Was ist passiert, und was hast du erwartet?' })).toHaveValue('Noch eine Meldung')
+ })
++
++test('an unsent report survives leaving the page and is cleared once sent', async ({ page, context, request }, info) => {
++  await freshDevice(context)
++  const draft = `Halbfertiger Wunsch ${info.project.name} ${Date.now()}`
++  await page.goto('/settings')
++  await page.getByRole('link', { name: 'Fehler, Wunsch oder Frage' }).click()
++  await page.getByRole('button', { name: 'Ich wünsche mir …' }).click()
++  await page.getByRole('textbox', { name: 'Was soll die App können?' }).fill(draft)
++
++  // Close it by going to another page, then open the 💬 sheet there: the text is still there.
++  await page.goto('/')
++  await page.getByTestId('feedback-fab').click()
++  const sheet = page.getByRole('dialog', { name: 'Fehler, Wunsch oder Frage' })
++  await expect(sheet.getByRole('textbox')).toHaveValue(draft)
++
++  // Sending clears the draft: a new form starts empty.
++  await sheet.getByRole('button', { name: 'Senden', exact: true }).click()
++  await expect(page.getByRole('status')).toHaveText('Danke! Deine Nachricht wurde gesendet.')
++  await page.goto('/')
++  await page.getByTestId('feedback-fab').click()
++  await expect(sheet.getByRole('textbox')).toHaveValue('')
++
++  const res = await request.get(`${process.env.E2E_SYNC_URL ?? 'http://localhost:8788'}/feedback`, { headers: { Authorization: 'Bearer e2e-token' } })
++  const all = (await res.json()) as { message: string }[]
++  expect(all.filter((f) => f.message === draft)).toHaveLength(1)
++})
+diff --git a/src/components/FeedbackForm.tsx b/src/components/FeedbackForm.tsx
+index 08b1e78..97d3637 100644
+--- a/src/components/FeedbackForm.tsx
++++ b/src/components/FeedbackForm.tsx
+@@ -68,10 +68,33 @@ export function kindLabel(kind: string, t: ReturnType<typeof useT>): string {
+   return ({ bug: t('Bug'), wish: t('Wish'), question: t('Question'), proposal: `💡 ${t('Proposal')}` } as Record<string, string>)[kind] ?? t('Wish')
+ }
+ 
++// The unsent text is kept on this device until it is sent, so closing the sheet or
++// going to another page doesn't lose it.
++const DRAFT_KEY = 'mtg-feedback-draft'
++function loadDraft(): string {
++  try {
++    return localStorage.getItem(DRAFT_KEY) ?? ''
++  } catch {
++    return ''
++  }
++}
++function saveDraft(text: string) {
++  try {
++    if (text) localStorage.setItem(DRAFT_KEY, text)
++    else localStorage.removeItem(DRAFT_KEY)
++  } catch {
++    /* storage full or blocked: the text just isn't kept */
++  }
++}
++
+ export function FeedbackForm({ from, autoShot, onSent, inSheet = false }: { from: string; autoShot?: Promise<string | null>; onSent?: () => void; inSheet?: boolean }) {
+   const t = useT()
+   const [kind, setKind] = useState<FeedbackKind>('bug')
+-  const [message, setMessage] = useState('')
++  const [message, setMessageState] = useState(loadDraft)
++  const setMessage = (text: string) => {
++    setMessageState(text)
++    saveDraft(text)
++  }
+   // The screenshot: taken automatically (sheet) or picked by hand. An automatic one only goes with "this page".
+   const [shot, setShot] = useState<{ src: string; auto: boolean } | undefined>()
+   const [capturing, setCapturing] = useState(!!autoShot)
+diff --git a/src/lib/whatsnew.ts b/src/lib/whatsnew.ts
+index e009e23..22a5419 100644
+--- a/src/lib/whatsnew.ts
++++ b/src/lib/whatsnew.ts
+@@ -16,6 +16,20 @@ export interface Release {
+ }
+ 
+ export const RELEASES: Release[] = [
++  {
++    id: '2026-12-08-fixes',
++    version: '1.12.2',
++    date: '2026-12-08',
++    quiet: true,
++    items: {
++      de: [
++        { text: 'Feedback: Was du schon geschrieben hast, bleibt jetzt erhalten, wenn du das Fenster schließt oder auf eine andere Seite gehst, bis du es abschickst.' },
++      ],
++      en: [
++        { text: 'Feedback: what you have already written now stays when you close the window or go to another page, until you send it.' },
++      ],
++    },
++  },
+   {
+     id: '2026-11-02-fixes-2',
+     version: '1.12.1',

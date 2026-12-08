@@ -3,6 +3,59 @@
 Why things are the way they are. Newest first; one short record each. Add one when a choice would
 otherwise be made again (or undone) without knowing why.
 
+### 2026-12-08 · Answers from the app count as the database has them, not as GitHub shows them
+
+A red-team of the gates (docs/red-team.md) found the player's answer and the owner's yes could be
+forged: `feedback-reply.yml` can be started by anyone who can start workflows, and it posted the
+dispatch's own name and text, with the owner's mark for any real message id of his. The merge bot
+trusted the comment. Now the workflow posts the database's row for that id, on its own issue only,
+and the bot reads the answer from the database (`agent_app_answer`): only a signed-in user writes
+those rows, in their own conversation, and the agent has no key for them. Same red-team: migrations
+that change who may read a table or delete or rewrite existing data now wait for the owner (the rules
+already said so; the code didn't), and the type check, lint and test build settings are guarded.
+Rejected: signing the comments (a key the workflow holds is a key anyone who can edit the workflow
+holds); dropping `workflow_dispatch` from the reply workflow (the database starts it that way).
+
+### 2026-12-08 · Only what the merge bot merged goes live, checked by who moved main
+The agent works with the owner's GitHub token, which can merge a pull request through GitHub's API,
+past every gate; the deploy only refused commits whose committer wasn't GitHub, which such a merge
+passes (and whoever pushes sets that name). Now the deploy reads GitHub's record of who updated main
+(`main-guard.cjs`): anything not done by the merge bot alerts the owner in his app, and holds the
+build only if it changed the app. That last part is so it can't slow the loop: an owner's edit of a
+doc on github.com is reported and built with the rest; against the history, 107 of the 110 pull
+requests merged up to 8 Dec were the bot's (the owner's own included, which the measured records'
+96 leave out) and the hand merges were all on 1–2 Nov, so nothing since would have been held. Rejected:
+holding every update not made by the bot (the 7 Nov doc edit would have held the next fixes);
+branch protection (not on the free plan for a private repository); a separate GitHub identity for
+the agent without merge rights, which would close the gap rather than narrow it (with the owner's
+token the agent could still move the `live` tag past its merge or close the alert, and a migration
+or workflow in such a merge acts before anyone reads it), but changes how the agent is set up and
+is left for later (#284). A forced deploy runs the check too, so forcing can't hide a merge.
+
+### 2026-12-08 · The loop's figures are measured, with their uncertainty, from anonymous records
+
+The page's numbers were counted by hand once and mixed groups: "35 conversations with players"
+included the owner's own and forwarded chats; only 13 came from players (2 of them). Now
+`scripts/loop-metrics.mjs` computes them from the history with written rules (docs/metrics.md),
+every exclusion counted, intervals on every figure, and test failures sorted by cause (141 of 155
+failed runs were the machinery, mostly GitHub Actions out of minutes, not the code). Two steps, collect and analyse, so the
+anonymous records can be published and anyone can recompute the figures or try other rules; a test
+checks that the page shows exactly what the records give. Rejected: a dashboard over live data
+(needs access to the private history, and the figures would change under the reader); more decimal
+places or percentages without intervals (n is too small for them to mean anything).
+
+### 2026-12-08 · The agent can't change its own guardrails without the owner
+The agent writes the code, the tests and the pull requests, and the merge bot merged what was green.
+So it could also have changed the merge bot, the workflows, its own rules and instructions, or
+deleted a failing test, in a pull request like any other: the biggest gap the case study named. A
+review asked why it was still open once known. Now the merge bot holds such a pull request and asks
+the owner in his app; only his answer there counts, because the agent pushes with the owner's GitHub
+token, so a label or a comment on GitHub can't tell him and the agent apart. The bot reads the
+answer for a plain yes (and no "no"), and a yes counts only for the commits it saw. The cost: a few
+questions a month to the owner, more on busy days. What it doesn't catch: a test weakened without
+fewer check lines (a looser assertion), or a guardrail moved into a file it doesn't watch; those
+stay with the tests and the reviews. Dependabot's updates don't wait: they aren't the agent's.
+
 ### 2026-12-07 · A wish merges only after the player answered its preview
 "Passt?" (is this right?) before a wish goes live was only in the agent's instructions, the kind of
 rule the pictures for bug fixes showed can slip. Writing up how the loop works made it plain that
@@ -11,7 +64,7 @@ proposal until they have written in the app since its pull request was opened, a
 `automerge` off when they haven't, so a "not quite" is read by the agent before anything merges.
 It checks that they answered, not what they said: whether the answer is a yes stays the agent's
 judgment. The owner's own wishes don't wait, and an answer from the owner in the app counts too.
-Against the history: 5 of the 7 players' wishes and proposals merged before this had an answer
+Against the history, counted by hand: 5 of the 7 players' wishes and proposals merged before this had an answer
 after their pull request; the other 2 were steps of a large feature the owner approved in a
 session outside the app, which now has to come as his answer in the app.
 
@@ -33,13 +86,14 @@ than the whole diff anyway. Pictures are taken again on fixture cards, players a
 
 ### 2026-11-17 · A silent agent alerts the owner after 12 hours, not 36
 The two-week evaluation (#199) found the free tiers were fine but the agent itself was not: it did
-not run on 15 and 16 Nov and users waited up to 1.9 days with no alarm. The agent can't report its
+not run on 15 and 16 Nov and users waited up to 1.9 days with no alarm (by the later records: a player's wish 37 hours for a
+first reply). The agent can't report its
 own silence, and a health issue only reaches the agent, so the health check (now twice a day) opens
 an issue labelled `owner` that reaches the owner's app once anyone has waited 12 hours. Only the
 routine's run history shows why a run didn't happen, so the alert points there.
 
 ### 2026-11-04 · Replies in both languages, switched in the app
-The owner reads English, Player C gets German, and either may want the other. A translation button
+The owner reads English, another user gets German, and either may want the other. A translation button
 would need a translation service (an account, a key, a limit) or a browser that has one built in
 (only recent Chrome). Instead the assistant writes each reply in both languages (`[[lang:de]]`,
 `[[lang:en]]`): the app shows the one in its language, a DE | EN switch on the reply flips it at
@@ -367,7 +421,8 @@ the tests had finished.
 
 ### 2026-11-01 · The deploy check reverts only what it can blame
 A first version reverted healthy changes twice: once for its own missing permission, once because
-its test didn't expect the "Neu in ManaLedger" dialog. Now it reverts only when the live app is shown
+its test didn't expect the "Neu in ManaLedger" (what's new) dialog. (A third healthy change was
+reverted the same evening for Vercel's build limit; see "Vercel builds only wish branches" above.) Now it reverts only when the live app is shown
 broken (after one retry) and the previous check was green; problems of the check itself only open
 an issue.
 

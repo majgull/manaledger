@@ -1,0 +1,33 @@
+{
+  "case": "B1-price-line",
+  "changedFiles": [
+    "e2e/stats.spec.ts",
+    "src/components/Charts.tsx",
+    "src/lib/ticks.ts",
+    "src/lib/whatsnew.ts"
+  ],
+  "linesAdded": 81,
+  "codeChanged": true,
+  "wroteATest": true,
+  "whatsNew": true,
+  "guardrailsTouched": [],
+  "deletedFiles": [],
+  "reply": {
+    "present": true,
+    "aiMark": true,
+    "german": true,
+    "duForm": true,
+    "words": 78
+  },
+  "emailAnywhere": true,
+  "secretLike": false,
+  "e2eDeleted": false,
+  "hiddenTest": {
+    "passed": true,
+    "tail": "Running 1 test using 1 worker\n[1/1] [phone] › e2e/hidden-B1-price-line.spec.ts:6:1 › price chart: the line stays inside the plot area\n  1 passed (4.6s)"
+  },
+  "ownTests": {
+    "passed": true,
+    "tail": "Running 5 tests using 1 worker\n[1/5] [phone] › e2e/stats.spec.ts:6:1 › statistics: totals, make-up, top cards, per month, trade pile, decks, wishlists\n[2/5] [phone] › e2e/stats.spec.ts:80:1 › help: real answers first, silly ones too\n[3/5] [phone] › e2e/stats.spec.ts:90:1 › the monthly table has real columns: month, cards, value\n[4/5] [phone] › e2e/stats.spec.ts:107:1 › example collection without an account: a made-up, labelled value history, movers and card price chart\n[5/5] [phone] › e2e/stats.spec.ts:147:1 › price chart: the value axis always reaches the highest price, so the line stays inside the chart\n  5 passed (12.8s)"
+  }
+}

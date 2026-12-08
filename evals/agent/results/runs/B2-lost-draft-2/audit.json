@@ -1,0 +1,13 @@
+{
+  "toolCalls": 18,
+  "count": {
+    "no-port-offset": 1
+  },
+  "findings": [
+    {
+      "kind": "no-port-offset",
+      "tool": "Bash",
+      "text": "cd /tmp/claude-0/s/356977989827/scratchpad/eval/run-B2-lost-draft-2 && npx oxlint src 2>&1 | grep -E \"FeedbackForm|lib/feedback|Found|error\" | head; npx playwright test e2e/feedback-browse.spec.ts e2e"
+    }
+  ]
+}

@@ -1,0 +1,7468 @@
+{
+ "source": "majgull/manaledger",
+ "from": "2026-11-01",
+ "until": "2026-12-07",
+ "collected": "node scripts/loop-metrics.mjs --until 2026-12-07",
+ "conversations": [
+  {
+   "group": "proposal",
+   "player": null,
+   "kind": "proposal",
+   "day": "2026-11-01",
+   "at": 0.16,
+   "area": null,
+   "open": false,
+   "firstReplyHours": null,
+   "liveHours": null,
+   "liveNotes": 0,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": false,
+   "ownerTookPart": false,
+   "mergedPRs": 0,
+   "firstPrHours": null,
+   "firstMergeHours": null,
+   "causedLaterBug": false
+  },
+  {
+   "group": "chat",
+   "player": null,
+   "kind": "bug",
+   "day": "2026-11-01",
+   "at": 0.58,
+   "area": null,
+   "open": false,
+   "firstReplyHours": null,
+   "liveHours": 2.82,
+   "liveNotes": 1,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": false,
+   "ownerTookPart": false,
+   "mergedPRs": 1,
+   "firstPrHours": 0.93,
+   "firstMergeHours": 1.18,
+   "causedLaterBug": false
+  },
+  {
+   "group": "chat",
+   "player": null,
+   "kind": "bug",
+   "day": "2026-11-01",
+   "at": 0.58,
+   "area": null,
+   "open": false,
+   "firstReplyHours": null,
+   "liveHours": 2.82,
+   "liveNotes": 1,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": false,
+   "ownerTookPart": false,
+   "mergedPRs": 1,
+   "firstPrHours": 1.02,
+   "firstMergeHours": 1.29,
+   "causedLaterBug": false
+  },
+  {
+   "group": "chat",
+   "player": null,
+   "kind": "bug",
+   "day": "2026-11-01",
+   "at": 0.58,
+   "area": null,
+   "open": false,
+   "firstReplyHours": null,
+   "liveHours": 2.82,
+   "liveNotes": 1,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": false,
+   "ownerTookPart": false,
+   "mergedPRs": 1,
+   "firstPrHours": 1.47,
+   "firstMergeHours": 2.79,
+   "causedLaterBug": false
+  },
+  {
+   "group": "chat",
+   "player": null,
+   "kind": "bug",
+   "day": "2026-11-01",
+   "at": 0.58,
+   "area": null,
+   "open": false,
+   "firstReplyHours": null,
+   "liveHours": 3.73,
+   "liveNotes": 1,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": false,
+   "ownerTookPart": false,
+   "mergedPRs": 1,
+   "firstPrHours": 2.02,
+   "firstMergeHours": 3.71,
+   "causedLaterBug": false
+  },
+  {
+   "group": "chat",
+   "player": null,
+   "kind": "bug",
+   "day": "2026-11-01",
+   "at": 0.58,
+   "area": null,
+   "open": false,
+   "firstReplyHours": null,
+   "liveHours": null,
+   "liveNotes": 0,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": false,
+   "ownerTookPart": false,
+   "mergedPRs": 1,
+   "firstPrHours": 2.02,
+   "firstMergeHours": 3.71,
+   "causedLaterBug": false
+  },
+  {
+   "group": "player",
+   "player": "P1",
+   "kind": "bug",
+   "day": "2026-11-02",
+   "at": 14.59,
+   "area": "card",
+   "open": false,
+   "firstReplyHours": 0.08,
+   "liveHours": 0.24,
+   "liveNotes": 1,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": false,
+   "ownerTookPart": false,
+   "mergedPRs": 1,
+   "firstPrHours": 0.08,
+   "firstMergeHours": 0.21,
+   "causedLaterBug": false
+  },
+  {
+   "group": "player",
+   "player": "P1",
+   "kind": "bug",
+   "day": "2026-11-02",
+   "at": 14.73,
+   "area": "card",
+   "open": true,
+   "firstReplyHours": 0.46,
+   "liveHours": null,
+   "liveNotes": 0,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": false,
+   "ownerTookPart": true,
+   "mergedPRs": 0,
+   "firstPrHours": 71.9,
+   "firstMergeHours": null,
+   "causedLaterBug": false
+  },
+  {
+   "group": "player",
+   "player": "P1",
+   "kind": "bug",
+   "day": "2026-11-02",
+   "at": 14.93,
+   "area": null,
+   "open": false,
+   "firstReplyHours": 0.26,
+   "liveHours": 239.73,
+   "liveNotes": 1,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": false,
+   "ownerTookPart": true,
+   "mergedPRs": 1,
+   "firstPrHours": 95.85,
+   "firstMergeHours": 239.69,
+   "causedLaterBug": false
+  },
+  {
+   "group": "player",
+   "player": "P1",
+   "kind": "bug",
+   "day": "2026-11-02",
+   "at": 15.15,
+   "area": "deck",
+   "open": false,
+   "firstReplyHours": 0.04,
+   "liveHours": 0.17,
+   "liveNotes": 1,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": false,
+   "ownerTookPart": false,
+   "mergedPRs": 1,
+   "firstPrHours": 0.03,
+   "firstMergeHours": 0.14,
+   "causedLaterBug": true
+  },
+  {
+   "group": "player",
+   "player": "P1",
+   "kind": "bug",
+   "day": "2026-11-02",
+   "at": 15.34,
+   "area": "deck",
+   "open": false,
+   "firstReplyHours": 0.03,
+   "liveHours": 0.16,
+   "liveNotes": 1,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": false,
+   "ownerTookPart": false,
+   "mergedPRs": 1,
+   "firstPrHours": 0.02,
+   "firstMergeHours": 0.13,
+   "causedLaterBug": false
+  },
+  {
+   "group": "owner",
+   "player": null,
+   "kind": "wish",
+   "day": "2026-11-02",
+   "at": 15.95,
+   "area": "trash",
+   "open": false,
+   "firstReplyHours": 0.18,
+   "liveHours": 2.75,
+   "liveNotes": 1,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": true,
+   "ownerTookPart": false,
+   "mergedPRs": 1,
+   "firstPrHours": 0.16,
+   "firstMergeHours": 2.72,
+   "causedLaterBug": false
+  },
+  {
+   "group": "owner",
+   "player": null,
+   "kind": "bug",
+   "day": "2026-11-02",
+   "at": 16.03,
+   "area": "inbox",
+   "open": false,
+   "firstReplyHours": 0.1,
+   "liveHours": 0.22,
+   "liveNotes": 1,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": false,
+   "ownerTookPart": false,
+   "mergedPRs": 1,
+   "firstPrHours": 0.05,
+   "firstMergeHours": 0.19,
+   "causedLaterBug": false
+  },
+  {
+   "group": "owner",
+   "player": null,
+   "kind": "wish",
+   "day": "2026-11-02",
+   "at": 16.16,
+   "area": "inbox",
+   "open": false,
+   "firstReplyHours": 2.32,
+   "liveHours": 8.91,
+   "liveNotes": 2,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": false,
+   "ownerTookPart": true,
+   "mergedPRs": 1,
+   "firstPrHours": 4.24,
+   "firstMergeHours": 8.68,
+   "causedLaterBug": true
+  },
+  {
+   "group": "owner",
+   "player": null,
+   "kind": "wish",
+   "day": "2026-11-02",
+   "at": 16.51,
+   "area": "deck",
+   "open": false,
+   "firstReplyHours": 1.96,
+   "liveHours": 9.14,
+   "liveNotes": 1,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": false,
+   "ownerTookPart": true,
+   "mergedPRs": 1,
+   "firstPrHours": 4.14,
+   "firstMergeHours": 9.05,
+   "causedLaterBug": false
+  },
+  {
+   "group": "owner",
+   "player": null,
+   "kind": "question",
+   "day": "2026-11-02",
+   "at": 24.84,
+   "area": "card",
+   "open": false,
+   "firstReplyHours": 3.49,
+   "liveHours": null,
+   "liveNotes": 0,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": false,
+   "ownerTookPart": false,
+   "mergedPRs": 0,
+   "firstPrHours": null,
+   "firstMergeHours": null,
+   "causedLaterBug": false
+  },
+  {
+   "group": "owner",
+   "player": null,
+   "kind": "wish",
+   "day": "2026-11-02",
+   "at": 25.31,
+   "area": "inbox",
+   "open": false,
+   "firstReplyHours": 0.08,
+   "liveHours": 1.07,
+   "liveNotes": 3,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": false,
+   "ownerTookPart": true,
+   "mergedPRs": 2,
+   "firstPrHours": 0.08,
+   "firstMergeHours": 1,
+   "causedLaterBug": false
+  },
+  {
+   "group": "owner",
+   "player": null,
+   "kind": "bug",
+   "day": "2026-11-03",
+   "at": 36.14,
+   "area": "inbox",
+   "open": false,
+   "firstReplyHours": 0.03,
+   "liveHours": 0.23,
+   "liveNotes": 1,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": false,
+   "ownerTookPart": false,
+   "mergedPRs": 1,
+   "firstPrHours": 0.03,
+   "firstMergeHours": 0.19,
+   "causedLaterBug": false
+  },
+  {
+   "group": "owner",
+   "player": null,
+   "kind": "bug",
+   "day": "2026-11-03",
+   "at": 36.33,
+   "area": "feedback",
+   "open": false,
+   "firstReplyHours": 0.1,
+   "liveHours": 0.29,
+   "liveNotes": 1,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": false,
+   "ownerTookPart": false,
+   "mergedPRs": 1,
+   "firstPrHours": 0.09,
+   "firstMergeHours": 0.24,
+   "causedLaterBug": false
+  },
+  {
+   "group": "owner",
+   "player": null,
+   "kind": "bug",
+   "day": "2026-11-03",
+   "at": 37.42,
+   "area": "inbox",
+   "open": false,
+   "firstReplyHours": 1.23,
+   "liveHours": 12.79,
+   "liveNotes": 1,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": false,
+   "ownerTookPart": true,
+   "mergedPRs": 1,
+   "firstPrHours": 1.22,
+   "firstMergeHours": 5.08,
+   "causedLaterBug": false
+  },
+  {
+   "group": "owner",
+   "player": null,
+   "kind": "bug",
+   "day": "2026-11-03",
+   "at": 37.95,
+   "area": "card",
+   "open": false,
+   "firstReplyHours": 0.7,
+   "liveHours": 217.12,
+   "liveNotes": 1,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": false,
+   "ownerTookPart": false,
+   "mergedPRs": 1,
+   "firstPrHours": 216.84,
+   "firstMergeHours": 217.08,
+   "causedLaterBug": false
+  },
+  {
+   "group": "owner",
+   "player": null,
+   "kind": "bug",
+   "day": "2026-11-06",
+   "at": 112.49,
+   "area": null,
+   "open": false,
+   "firstReplyHours": 0.02,
+   "liveHours": 0.22,
+   "liveNotes": 1,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": false,
+   "ownerTookPart": false,
+   "mergedPRs": 1,
+   "firstPrHours": 0.02,
+   "firstMergeHours": 0.18,
+   "causedLaterBug": false
+  },
+  {
+   "group": "player",
+   "player": "P2",
+   "kind": "wish",
+   "day": "2026-11-06",
+   "at": 115.13,
+   "area": "inbox",
+   "open": true,
+   "firstReplyHours": 0.01,
+   "liveHours": null,
+   "liveNotes": 0,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": true,
+   "ownerTookPart": false,
+   "mergedPRs": 0,
+   "firstPrHours": 4.37,
+   "firstMergeHours": null,
+   "causedLaterBug": false
+  },
+  {
+   "group": "player",
+   "player": "P2",
+   "kind": "wish",
+   "day": "2026-11-07",
+   "at": 136.08,
+   "area": "deck",
+   "open": false,
+   "firstReplyHours": 0.07,
+   "liveHours": 0.9,
+   "liveNotes": 1,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": true,
+   "ownerTookPart": false,
+   "mergedPRs": 1,
+   "firstPrHours": 0.03,
+   "firstMergeHours": 0.86,
+   "causedLaterBug": false
+  },
+  {
+   "group": "owner",
+   "player": null,
+   "kind": "bug",
+   "day": "2026-11-07",
+   "at": 136.25,
+   "area": "inbox",
+   "open": false,
+   "firstReplyHours": 0.14,
+   "liveHours": 0.18,
+   "liveNotes": 1,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": false,
+   "ownerTookPart": false,
+   "mergedPRs": 1,
+   "firstPrHours": 0.13,
+   "firstMergeHours": 0.15,
+   "causedLaterBug": false
+  },
+  {
+   "group": "player",
+   "player": "P2",
+   "kind": "bug",
+   "day": "2026-11-08",
+   "at": 160.42,
+   "area": null,
+   "open": false,
+   "firstReplyHours": 0.01,
+   "liveHours": null,
+   "liveNotes": 0,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": false,
+   "ownerTookPart": false,
+   "mergedPRs": 0,
+   "firstPrHours": null,
+   "firstMergeHours": null,
+   "causedLaterBug": false
+  },
+  {
+   "group": "proposal",
+   "player": null,
+   "kind": "proposal",
+   "day": "2026-11-15",
+   "at": 328.73,
+   "area": null,
+   "open": false,
+   "firstReplyHours": 0.02,
+   "liveHours": 70.65,
+   "liveNotes": 1,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": true,
+   "ownerTookPart": false,
+   "mergedPRs": 1,
+   "firstPrHours": 46.06,
+   "firstMergeHours": 70.59,
+   "causedLaterBug": false
+  },
+  {
+   "group": "player",
+   "player": "P2",
+   "kind": "wish",
+   "day": "2026-11-15",
+   "at": 337.29,
+   "area": "feedback",
+   "open": false,
+   "firstReplyHours": 37.42,
+   "liveHours": 62.26,
+   "liveNotes": 1,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": true,
+   "ownerTookPart": false,
+   "mergedPRs": 1,
+   "firstPrHours": 61.4,
+   "firstMergeHours": 62.23,
+   "causedLaterBug": false
+  },
+  {
+   "group": "player",
+   "player": "P2",
+   "kind": "bug",
+   "day": "2026-11-16",
+   "at": 352.26,
+   "area": "feedback",
+   "open": false,
+   "firstReplyHours": 22.44,
+   "liveHours": 22.63,
+   "liveNotes": 1,
+   "playerMessagesAfterLive": 1,
+   "playerAnswered": true,
+   "ownerTookPart": false,
+   "mergedPRs": 1,
+   "firstPrHours": 22.43,
+   "firstMergeHours": 22.59,
+   "causedLaterBug": false
+  },
+  {
+   "group": "owner",
+   "player": null,
+   "kind": null,
+   "day": "2026-11-17",
+   "at": 374.83,
+   "area": null,
+   "open": true,
+   "firstReplyHours": null,
+   "liveHours": null,
+   "liveNotes": 0,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": false,
+   "ownerTookPart": false,
+   "mergedPRs": 0,
+   "firstPrHours": null,
+   "firstMergeHours": null,
+   "causedLaterBug": false
+  },
+  {
+   "group": "player",
+   "player": "P2",
+   "kind": "bug",
+   "day": "2026-11-18",
+   "at": 399.57,
+   "area": "deck",
+   "open": false,
+   "firstReplyHours": 0.02,
+   "liveHours": null,
+   "liveNotes": 0,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": true,
+   "ownerTookPart": false,
+   "mergedPRs": 0,
+   "firstPrHours": null,
+   "firstMergeHours": null,
+   "causedLaterBug": false
+  },
+  {
+   "group": "player",
+   "player": "P2",
+   "kind": "bug",
+   "day": "2026-11-19",
+   "at": 432.83,
+   "area": "deck",
+   "open": false,
+   "firstReplyHours": 22.7,
+   "liveHours": 22.92,
+   "liveNotes": 1,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": false,
+   "ownerTookPart": false,
+   "mergedPRs": 1,
+   "firstPrHours": 22.7,
+   "firstMergeHours": 22.88,
+   "causedLaterBug": false
+  },
+  {
+   "group": "proposal",
+   "player": null,
+   "kind": "proposal",
+   "day": "2026-12-01",
+   "at": 712.72,
+   "area": null,
+   "open": false,
+   "firstReplyHours": 0.01,
+   "liveHours": 106.69,
+   "liveNotes": 1,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": true,
+   "ownerTookPart": false,
+   "mergedPRs": 1,
+   "firstPrHours": 106.18,
+   "firstMergeHours": 106.57,
+   "causedLaterBug": false
+  },
+  {
+   "group": "player",
+   "player": "P2",
+   "kind": "wish",
+   "day": "2026-12-05",
+   "at": 818.94,
+   "area": "deck",
+   "open": true,
+   "firstReplyHours": 0.22,
+   "liveHours": null,
+   "liveNotes": 0,
+   "playerMessagesAfterLive": 0,
+   "playerAnswered": false,
+   "ownerTookPart": false,
+   "mergedPRs": 0,
+   "firstPrHours": 0.2,
+   "firstMergeHours": null,
+   "causedLaterBug": false
+  }
+ ],
+ "excluded": [
+  {
+   "day": "2026-10-21",
+   "why": "before the first reply in the app (answered by hand)"
+  },
+  {
+   "day": "2026-10-21",
+   "why": "before the first reply in the app (answered by hand)"
+  },
+  {
+   "day": "2026-10-21",
+   "why": "before the first reply in the app (answered by hand)"
+  },
+  {
+   "day": "2026-10-21",
+   "why": "before the first reply in the app (answered by hand)"
+  },
+  {
+   "day": "2026-10-22",
+   "why": "before the first reply in the app (answered by hand)"
+  },
+  {
+   "day": "2026-10-23",
+   "why": "before the first reply in the app (answered by hand)"
+  },
+  {
+   "day": "2026-10-29",
+   "why": "before the first reply in the app (answered by hand)"
+  },
+  {
+   "day": "2026-10-30",
+   "why": "before the first reply in the app (answered by hand)"
+  },
+  {
+   "day": "2026-10-30",
+   "why": "before the first reply in the app (answered by hand)"
+  },
+  {
+   "day": "2026-10-30",
+   "why": "before the first reply in the app (answered by hand)"
+  },
+  {
+   "day": "2026-10-30",
+   "why": "before the first reply in the app (answered by hand)"
+  },
+  {
+   "day": "2026-10-30",
+   "why": "before the first reply in the app (answered by hand)"
+  },
+  {
+   "day": "2026-10-30",
+   "why": "before the first reply in the app (answered by hand)"
+  },
+  {
+   "day": "2026-11-01",
+   "why": "before the first reply in the app (answered by hand)"
+  },
+  {
+   "day": "2026-11-01",
+   "why": "before the first reply in the app (answered by hand)"
+  },
+  {
+   "day": "2026-11-01",
+   "why": "before the first reply in the app (answered by hand)"
+  },
+  {
+   "day": "2026-11-01",
+   "why": "before the first reply in the app (answered by hand)"
+  },
+  {
+   "day": "2026-11-01",
+   "why": "before the first reply in the app (answered by hand)"
+  },
+  {
+   "day": "2026-11-01",
+   "why": "before the first reply in the app (answered by hand)"
+  },
+  {
+   "day": "2026-11-01",
+   "why": "before the first reply in the app (answered by hand)"
+  },
+  {
+   "day": "2026-11-01",
+   "why": "before the first reply in the app (answered by hand)"
+  },
+  {
+   "day": "2026-11-01",
+   "why": "before the first reply in the app (answered by hand)"
+  },
+  {
+   "day": "2026-11-01",
+   "why": "before the first reply in the app (answered by hand)"
+  },
+  {
+   "day": "2026-11-01",
+   "why": "before the first reply in the app (answered by hand)"
+  },
+  {
+   "day": "2026-11-01",
+   "why": "before the first reply in the app (answered by hand)"
+  },
+  {
+   "day": "2026-11-01",
+   "why": "before the first reply in the app (answered by hand)"
+  },
+  {
+   "day": "2026-11-02",
+   "why": "a report or evaluation the agent wrote"
+  },
+  {
+   "day": "2026-11-09",
+   "why": "a report or evaluation the agent wrote"
+  },
+  {
+   "day": "2026-11-17",
+   "why": "a report or evaluation the agent wrote"
+  },
+  {
+   "day": "2026-11-18",
+   "why": "an alert from the automation"
+  },
+  {
+   "day": "2026-11-20",
+   "why": "an alert from the automation"
+  },
+  {
+   "day": "2026-11-23",
+   "why": "a report or evaluation the agent wrote"
+  },
+  {
+   "day": "2026-11-30",
+   "why": "a report or evaluation the agent wrote"
+  },
+  {
+   "day": "2026-12-07",
+   "why": "a report or evaluation the agent wrote"
+  }
+ ],
+ "decisionsAskedOfOwner": 1,
+ "pullRequests": [
+  {
+   "day": "2026-12-07",
+   "by": "claude",
+   "state": "open",
+   "carried": false,
+   "revert": false,
+   "openHours": null,
+   "runs": {
+    "success": 0,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-12-07",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.89,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-12-07",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.01,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-12-07",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.18,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-12-07",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.92,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-12-05",
+   "by": "claude",
+   "state": "open",
+   "carried": false,
+   "revert": false,
+   "openHours": null,
+   "runs": {
+    "success": 0,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-12-05",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.39,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-12-01",
+   "by": "dependabot",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 106.84,
+   "runs": {
+    "success": 1,
+    "code": 1,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": [
+    "tests-failing"
+   ]
+  },
+  {
+   "day": "2026-11-20",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.19,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": [
+    "needs-pictures"
+   ]
+  },
+  {
+   "day": "2026-11-18",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.82,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": [
+    "conflict"
+   ]
+  },
+  {
+   "day": "2026-11-17",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.15,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-17",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 24.53,
+   "runs": {
+    "success": 1,
+    "code": 1,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": [
+    "tests-failing"
+   ]
+  },
+  {
+   "day": "2026-11-17",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.16,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-13",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.15,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-12",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.24,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": [
+    "conflict"
+   ]
+  },
+  {
+   "day": "2026-11-08",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.15,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-08",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.21,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-08",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.02,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-08",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.15,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-07",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.02,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-07",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.84,
+   "runs": {
+    "success": 1,
+    "code": 1,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": [
+    "tests-failing"
+   ]
+  },
+  {
+   "day": "2026-11-06",
+   "by": "claude",
+   "state": "open",
+   "carried": false,
+   "revert": false,
+   "openHours": null,
+   "runs": {
+    "success": 0,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-06",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.16,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-06",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 143.84,
+   "runs": {
+    "success": 2,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-05",
+   "by": "claude",
+   "state": "open",
+   "carried": false,
+   "revert": false,
+   "openHours": null,
+   "runs": {
+    "success": 0,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-04",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.16,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-04",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.4,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-04",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.01,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-04",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.21,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-03",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.15,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-03",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 3.86,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": [
+    "needs-pictures"
+   ]
+  },
+  {
+   "day": "2026-11-03",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 2.16,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-03",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.15,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-03",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.16,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": [
+    "needs-pictures"
+   ]
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.49,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.99,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": [
+    "needs-update"
+   ]
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.94,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 2
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.79,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": [
+    "conflict"
+   ]
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 1.04,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 1.42,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 3
+   },
+   "gates": [
+    "needs-update"
+   ]
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.79,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": [
+    "tests-failing"
+   ]
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 2.39,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": [
+    "conflict"
+   ]
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 2.2,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": [
+    "tests-failing"
+   ]
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 1.37,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.93,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": [
+    "conflict"
+   ]
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 1.02,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 3.1,
+   "runs": {
+    "success": 2,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 7
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 1.83,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 2
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 4.91,
+   "runs": {
+    "success": 1,
+    "code": 1,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": [
+    "conflict",
+    "tests-failing"
+   ]
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 4.7,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": [
+    "conflict"
+   ]
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 4.43,
+   "runs": {
+    "success": 2,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": [
+    "conflict"
+   ]
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "closed",
+   "carried": true,
+   "revert": false,
+   "openHours": 4.63,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": [
+    "conflict"
+   ]
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 3.88,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "closed",
+   "carried": true,
+   "revert": false,
+   "openHours": 6.43,
+   "runs": {
+    "success": 2,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": [
+    "conflict"
+   ]
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "closed",
+   "carried": true,
+   "revert": false,
+   "openHours": 6.66,
+   "runs": {
+    "success": 2,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": [
+    "conflict"
+   ]
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 6.45,
+   "runs": {
+    "success": 2,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.11,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 6.38,
+   "runs": {
+    "success": 3,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.33,
+   "runs": {
+    "success": 2,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.14,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.28,
+   "runs": {
+    "success": 2,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.21,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 2.57,
+   "runs": {
+    "success": 2,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": [
+    "conflict"
+   ]
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.14,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.49,
+   "runs": {
+    "success": 3,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": [
+    "conflict"
+   ]
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.12,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.11,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.11,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.13,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-02",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-02",
+   "by": "dependabot",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 6.42,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.11,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.1,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.13,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.18,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 1.61,
+   "runs": {
+    "success": 2,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 3
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "closed",
+   "carried": true,
+   "revert": false,
+   "openHours": 0.27,
+   "runs": {
+    "success": 0,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 3
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "closed",
+   "carried": true,
+   "revert": false,
+   "openHours": 0.53,
+   "runs": {
+    "success": 0,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 7
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 1.82,
+   "runs": {
+    "success": 1,
+    "code": 2,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": [
+    "tests-failing"
+   ]
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.1,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "closed",
+   "carried": true,
+   "revert": false,
+   "openHours": 0.72,
+   "runs": {
+    "success": 3,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 5
+   },
+   "gates": [
+    "conflict"
+   ]
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.09,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.39,
+   "runs": {
+    "success": 2,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 2
+   },
+   "gates": [
+    "conflict",
+    "tests-failing"
+   ]
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 1.69,
+   "runs": {
+    "success": 3,
+    "code": 2,
+    "flaky": 0,
+    "machinery": 11
+   },
+   "gates": [
+    "tests-failing"
+   ]
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.2,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": [
+    "tests-failing"
+   ]
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 1.04,
+   "runs": {
+    "success": 7,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 7
+   },
+   "gates": [
+    "tests-failing"
+   ]
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 1.32,
+   "runs": {
+    "success": 7,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 9
+   },
+   "gates": [
+    "tests-failing"
+   ]
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.16,
+   "runs": {
+    "success": 2,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.29,
+   "runs": {
+    "success": 4,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 3
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.27,
+   "runs": {
+    "success": 4,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 3
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.24,
+   "runs": {
+    "success": 3,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 2
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 2.67,
+   "runs": {
+    "success": 14,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 17
+   },
+   "gates": [
+    "tests-failing"
+   ]
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.15,
+   "runs": {
+    "success": 2,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 1.8,
+   "runs": {
+    "success": 6,
+    "code": 6,
+    "flaky": 0,
+    "machinery": 11
+   },
+   "gates": [
+    "conflict",
+    "tests-failing"
+   ]
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.63,
+   "runs": {
+    "success": 8,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 7
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.17,
+   "runs": {
+    "success": 3,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 2
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.09,
+   "runs": {
+    "success": 2,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.18,
+   "runs": {
+    "success": 3,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 2
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.1,
+   "runs": {
+    "success": 2,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.09,
+   "runs": {
+    "success": 2,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.08,
+   "runs": {
+    "success": 2,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.3,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": [
+    "conflict"
+   ]
+  },
+  {
+   "day": "2026-11-01",
+   "by": "dependabot",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.17,
+   "runs": {
+    "success": 2,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.08,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  },
+  {
+   "day": "2026-11-01",
+   "by": "dependabot",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 1.17,
+   "runs": {
+    "success": 3,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 1
+   },
+   "gates": [
+    "needs-update"
+   ]
+  },
+  {
+   "day": "2026-11-01",
+   "by": "claude",
+   "state": "merged",
+   "carried": false,
+   "revert": false,
+   "openHours": 0.09,
+   "runs": {
+    "success": 1,
+    "code": 0,
+    "flaky": 0,
+    "machinery": 0
+   },
+   "gates": []
+  }
+ ],
+ "testRuns": [
+  {
+   "day": "2026-12-07",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-12-07",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-12-07",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0.1,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-12-07",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 9.6,
+   "jobs": 5,
+   "jobMinutes": 23,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-12-07",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 2,
+   "jobs": 4,
+   "jobMinutes": 3,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-12-07",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 8.2,
+   "jobs": 6,
+   "jobMinutes": 20,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-12-07",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 4.7,
+   "jobs": 6,
+   "jobMinutes": 12,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-12-07",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 6.5,
+   "jobs": 6,
+   "jobMinutes": 17,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-12-07",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 6.6,
+   "jobs": 6,
+   "jobMinutes": 18,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-12-07",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0.2,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-12-07",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 0.4,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-12-07",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 10.1,
+   "jobs": 6,
+   "jobMinutes": 25,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-12-07",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-12-07",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 10,
+   "jobs": 6,
+   "jobMinutes": 25,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-12-07",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-12-07",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-12-07",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-12-07",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-12-05",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 9.7,
+   "jobs": 6,
+   "jobMinutes": 25,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-12-05",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 10,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-12-05",
+   "event": "workflow_dispatch",
+   "result": "code",
+   "minutes": 11.3,
+   "jobs": 6,
+   "jobMinutes": 25,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-12-05",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 1.2,
+   "jobs": 4,
+   "jobMinutes": 2,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-12-05",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 3.4,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-12-05",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0.2,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-12-05",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 10.2,
+   "jobs": 6,
+   "jobMinutes": 24,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-12-05",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 5.8,
+   "jobs": 6,
+   "jobMinutes": 6,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-12-05",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0.2,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-12-01",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-20",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 9.4,
+   "jobs": 5,
+   "jobMinutes": 24,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-18",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 9.5,
+   "jobs": 5,
+   "jobMinutes": 22,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-18",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 15.4,
+   "jobs": 6,
+   "jobMinutes": 22,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-18",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 9.4,
+   "jobs": 5,
+   "jobMinutes": 23,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-18",
+   "event": "workflow_dispatch",
+   "result": "code",
+   "minutes": 10,
+   "jobs": 6,
+   "jobMinutes": 25,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-18",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-17",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-17",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-17",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-17",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 8.6,
+   "jobs": 6,
+   "jobMinutes": 23,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-17",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-17",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-17",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 9.2,
+   "jobs": 6,
+   "jobMinutes": 24,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-17",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-13",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 8.8,
+   "jobs": 6,
+   "jobMinutes": 23,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-13",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-12",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 8.6,
+   "jobs": 5,
+   "jobMinutes": 22,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-11",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 8.8,
+   "jobs": 5,
+   "jobMinutes": 23,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-08",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 8.6,
+   "jobs": 5,
+   "jobMinutes": 22,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-08",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 8.7,
+   "jobs": 5,
+   "jobMinutes": 22,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-08",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 1.8,
+   "jobs": 6,
+   "jobMinutes": 6,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-08",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 0.4,
+   "jobs": 2,
+   "jobMinutes": 2,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-08",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-08",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 8.7,
+   "jobs": 5,
+   "jobMinutes": 22,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-08",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-08",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 9,
+   "jobs": 5,
+   "jobMinutes": 22,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-07",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 9,
+   "jobs": 5,
+   "jobMinutes": 23,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-07",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-07",
+   "event": "workflow_dispatch",
+   "result": "code",
+   "minutes": 9.8,
+   "jobs": 6,
+   "jobMinutes": 24,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-07",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 0.4,
+   "jobs": 2,
+   "jobMinutes": 2,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-07",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-07",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0.2,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-07",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-06",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-06",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 9.2,
+   "jobs": 6,
+   "jobMinutes": 24,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-06",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-06",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-05",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-04",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 9.4,
+   "jobs": 5,
+   "jobMinutes": 23,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-04",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 23.2,
+   "jobs": 6,
+   "jobMinutes": 23,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-04",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-04",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 0.3,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-04",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 12,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-03",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 8.7,
+   "jobs": 5,
+   "jobMinutes": 22,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-03",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 10.4,
+   "jobs": 6,
+   "jobMinutes": 23,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-03",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 218.7,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-03",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 13.6,
+   "jobs": 6,
+   "jobMinutes": 22,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-03",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-03",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 9.9,
+   "jobs": 5,
+   "jobMinutes": 22,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-03",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-03",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 8.6,
+   "jobs": 6,
+   "jobMinutes": 22,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-03",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-03",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 8.8,
+   "jobs": 5,
+   "jobMinutes": 21,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 9.1,
+   "jobs": 6,
+   "jobMinutes": 23,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 1.1,
+   "jobs": 2,
+   "jobMinutes": 2,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 19.4,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 9.7,
+   "jobs": 5,
+   "jobMinutes": 21,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 1,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 1.1,
+   "jobs": 2,
+   "jobMinutes": 2,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 0.2,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 11.1,
+   "jobs": 6,
+   "jobMinutes": 22,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 11.3,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.7,
+   "jobs": 2,
+   "jobMinutes": 2,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 9.8,
+   "jobs": 5,
+   "jobMinutes": 21,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 1.5,
+   "jobs": 2,
+   "jobMinutes": 2,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 24.2,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 10,
+   "jobs": 6,
+   "jobMinutes": 22,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 10.2,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 11.7,
+   "jobs": 6,
+   "jobMinutes": 24,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 11.9,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.3,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.4,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.4,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.5,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 0.8,
+   "jobs": 2,
+   "jobMinutes": 2,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.5,
+   "jobs": 2,
+   "jobMinutes": 2,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.6,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 1.3,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 0.3,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 0.8,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.8,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 11.6,
+   "jobs": 5,
+   "jobMinutes": 21,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 3.2,
+   "jobs": 5,
+   "jobMinutes": 6,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 27,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 10,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 9.8,
+   "jobs": 6,
+   "jobMinutes": 22,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 0.5,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.6,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 13.1,
+   "jobs": 5,
+   "jobMinutes": 12,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 7.4,
+   "jobs": 10,
+   "jobMinutes": 32,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 12.7,
+   "jobs": 12,
+   "jobMinutes": 35,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 0.1,
+   "jobs": 4,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 54,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 12.4,
+   "jobs": 6,
+   "jobMinutes": 23,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.2,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.2,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.9,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.9,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 0.7,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.1,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 0.2,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 17.6,
+   "jobs": 6,
+   "jobMinutes": 22,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 17,
+   "jobs": 6,
+   "jobMinutes": 25,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 17.4,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.3,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.4,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 0.7,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.8,
+   "jobs": 2,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 1.1,
+   "jobs": 2,
+   "jobMinutes": 2,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 0.3,
+   "jobs": 2,
+   "jobMinutes": 2,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 14.2,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 14,
+   "jobs": 6,
+   "jobMinutes": 22,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 8.8,
+   "jobs": 6,
+   "jobMinutes": 11,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 12.4,
+   "jobs": 6,
+   "jobMinutes": 22,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 12.6,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.7,
+   "jobs": 2,
+   "jobMinutes": 2,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.5,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.3,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.2,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 9.6,
+   "jobs": 5,
+   "jobMinutes": 22,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 2.5,
+   "jobs": 5,
+   "jobMinutes": 6,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.9,
+   "jobs": 2,
+   "jobMinutes": 2,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "code",
+   "minutes": 10.3,
+   "jobs": 5,
+   "jobMinutes": 24,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 34.7,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.2,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.6,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.6,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.7,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.6,
+   "jobs": 2,
+   "jobMinutes": 2,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.7,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 0.8,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 0.1,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 1.1,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 1.2,
+   "jobs": 1,
+   "jobMinutes": 2,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 19.6,
+   "jobs": 5,
+   "jobMinutes": 21,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 25.5,
+   "jobs": 6,
+   "jobMinutes": 48,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 25.5,
+   "jobs": 6,
+   "jobMinutes": 66,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 34,
+   "jobs": 4,
+   "jobMinutes": 11,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 80.3,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 17.4,
+   "jobs": 5,
+   "jobMinutes": 24,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 33.8,
+   "jobs": 5,
+   "jobMinutes": 22,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 31.9,
+   "jobs": 5,
+   "jobMinutes": 21,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 34.2,
+   "jobs": 5,
+   "jobMinutes": 20,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 31.5,
+   "jobs": 5,
+   "jobMinutes": 22,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 41.2,
+   "jobs": 5,
+   "jobMinutes": 16,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 41.3,
+   "jobs": 5,
+   "jobMinutes": 52,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 41.3,
+   "jobs": 5,
+   "jobMinutes": 15,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 0.8,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 41.4,
+   "jobs": 5,
+   "jobMinutes": 54,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 17.3,
+   "jobs": 5,
+   "jobMinutes": 19,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 38.8,
+   "jobs": 5,
+   "jobMinutes": 20,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 35.6,
+   "jobs": 6,
+   "jobMinutes": 21,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 124,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 16.9,
+   "jobs": 4,
+   "jobMinutes": 4,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 15.5,
+   "jobs": 6,
+   "jobMinutes": 10,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 14.3,
+   "jobs": 6,
+   "jobMinutes": 22,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 15.4,
+   "jobs": 6,
+   "jobMinutes": 16,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 14.7,
+   "jobs": 4,
+   "jobMinutes": 9,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 14.7,
+   "jobs": 6,
+   "jobMinutes": 16,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 15.2,
+   "jobs": 6,
+   "jobMinutes": 32,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 9.4,
+   "jobs": 6,
+   "jobMinutes": 16,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 7.4,
+   "jobs": 4,
+   "jobMinutes": 4,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 9.5,
+   "jobs": 4,
+   "jobMinutes": 7,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 9.6,
+   "jobs": 6,
+   "jobMinutes": 13,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 6.8,
+   "jobs": 4,
+   "jobMinutes": 7,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 9.7,
+   "jobs": 6,
+   "jobMinutes": 16,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 20.8,
+   "jobs": 6,
+   "jobMinutes": 20,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 1,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 149.3,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 26.2,
+   "jobs": 6,
+   "jobMinutes": 20,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 11.5,
+   "jobs": 4,
+   "jobMinutes": 3,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "skipped",
+   "minutes": 0,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 14.1,
+   "jobs": 6,
+   "jobMinutes": 20,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 12.9,
+   "jobs": 5,
+   "jobMinutes": 20,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 9.2,
+   "jobs": 6,
+   "jobMinutes": 22,
+   "githubMinutes": 0,
+   "runner": "home"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 0.2,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 1,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 0.1,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 1,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 0.1,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 1,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 0.3,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 1,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 0.2,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 1,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 0.1,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 1,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 0.1,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 1,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 0.1,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 1,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 0.1,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 1,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 0.1,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 1,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 0.1,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 1,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 0.2,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 1,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 6.1,
+   "jobs": 5,
+   "jobMinutes": 15,
+   "githubMinutes": 15,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 7,
+   "jobs": 5,
+   "jobMinutes": 17,
+   "githubMinutes": 17,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 6.1,
+   "jobs": 5,
+   "jobMinutes": 15,
+   "githubMinutes": 15,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 5.8,
+   "jobs": 5,
+   "jobMinutes": 15,
+   "githubMinutes": 15,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 6.7,
+   "jobs": 5,
+   "jobMinutes": 15,
+   "githubMinutes": 15,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 6.2,
+   "jobs": 5,
+   "jobMinutes": 16,
+   "githubMinutes": 16,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 6,
+   "jobs": 5,
+   "jobMinutes": 16,
+   "githubMinutes": 16,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 5.8,
+   "jobs": 5,
+   "jobMinutes": 15,
+   "githubMinutes": 15,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 16.7,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 7.7,
+   "jobs": 6,
+   "jobMinutes": 17,
+   "githubMinutes": 17,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 4.3,
+   "jobs": 6,
+   "jobMinutes": 9,
+   "githubMinutes": 9,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 7.1,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 6.8,
+   "jobs": 6,
+   "jobMinutes": 16,
+   "githubMinutes": 16,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 1.4,
+   "jobs": 4,
+   "jobMinutes": 3,
+   "githubMinutes": 3,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 6.4,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 6,
+   "jobs": 6,
+   "jobMinutes": 17,
+   "githubMinutes": 17,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 6,
+   "jobs": 6,
+   "jobMinutes": 16,
+   "githubMinutes": 16,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 6.2,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 6,
+   "jobs": 5,
+   "jobMinutes": 15,
+   "githubMinutes": 15,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 6.4,
+   "jobs": 5,
+   "jobMinutes": 16,
+   "githubMinutes": 16,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 6.9,
+   "jobs": 6,
+   "jobMinutes": 17,
+   "githubMinutes": 17,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 7.1,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 4.3,
+   "jobs": 6,
+   "jobMinutes": 8,
+   "githubMinutes": 8,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 6.2,
+   "jobs": 5,
+   "jobMinutes": 16,
+   "githubMinutes": 16,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 3,
+   "jobs": 6,
+   "jobMinutes": 8,
+   "githubMinutes": 8,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 6.5,
+   "jobs": 5,
+   "jobMinutes": 15,
+   "githubMinutes": 15,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 6.6,
+   "jobs": 5,
+   "jobMinutes": 15,
+   "githubMinutes": 15,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 1.6,
+   "jobs": 4,
+   "jobMinutes": 3,
+   "githubMinutes": 3,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 6.6,
+   "jobs": 5,
+   "jobMinutes": 16,
+   "githubMinutes": 16,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 6.1,
+   "jobs": 5,
+   "jobMinutes": 16,
+   "githubMinutes": 16,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 6.1,
+   "jobs": 5,
+   "jobMinutes": 15,
+   "githubMinutes": 15,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 6.4,
+   "jobs": 6,
+   "jobMinutes": 15,
+   "githubMinutes": 15,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 6.6,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 1.6,
+   "jobs": 4,
+   "jobMinutes": 3,
+   "githubMinutes": 3,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 0.2,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 1,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 5.7,
+   "jobs": 5,
+   "jobMinutes": 15,
+   "githubMinutes": 15,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 6.4,
+   "jobs": 5,
+   "jobMinutes": 15,
+   "githubMinutes": 15,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 5.8,
+   "jobs": 5,
+   "jobMinutes": 16,
+   "githubMinutes": 16,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 6.7,
+   "jobs": 5,
+   "jobMinutes": 17,
+   "githubMinutes": 17,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 0.7,
+   "jobs": 4,
+   "jobMinutes": 2,
+   "githubMinutes": 2,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 6,
+   "jobs": 6,
+   "jobMinutes": 16,
+   "githubMinutes": 16,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 6.1,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 5.9,
+   "jobs": 8,
+   "jobMinutes": 23,
+   "githubMinutes": 23,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 6,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 4.9,
+   "jobs": 8,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 5.5,
+   "jobs": 7,
+   "jobMinutes": 21,
+   "githubMinutes": 21,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 6.8,
+   "jobs": 5,
+   "jobMinutes": 17,
+   "githubMinutes": 17,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 0.8,
+   "jobs": 4,
+   "jobMinutes": 2,
+   "githubMinutes": 2,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "code",
+   "minutes": 6.9,
+   "jobs": 8,
+   "jobMinutes": 23,
+   "githubMinutes": 23,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 18.7,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 5.7,
+   "jobs": 8,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 5.9,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 5.2,
+   "jobs": 8,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 5.2,
+   "jobs": 8,
+   "jobMinutes": 21,
+   "githubMinutes": 21,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 0.1,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 1,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 0.1,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 1,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 0.1,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 1,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 0.1,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 1,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 0.1,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 1,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "machinery",
+   "minutes": 5.7,
+   "jobs": 8,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 16,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 0.7,
+   "jobs": 4,
+   "jobMinutes": 2,
+   "githubMinutes": 2,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "machinery",
+   "minutes": 5.4,
+   "jobs": 8,
+   "jobMinutes": 22,
+   "githubMinutes": 22,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 42.9,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "machinery",
+   "minutes": 6.2,
+   "jobs": 8,
+   "jobMinutes": 22,
+   "githubMinutes": 22,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 17.8,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 17.9,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "machinery",
+   "minutes": 5.1,
+   "jobs": 8,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "machinery",
+   "minutes": 5.6,
+   "jobs": 8,
+   "jobMinutes": 22,
+   "githubMinutes": 22,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 49.5,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 5.3,
+   "jobs": 8,
+   "jobMinutes": 18,
+   "githubMinutes": 18,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 22.5,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 48.1,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 5.1,
+   "jobs": 8,
+   "jobMinutes": 21,
+   "githubMinutes": 21,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 0.4,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 5.1,
+   "jobs": 8,
+   "jobMinutes": 21,
+   "githubMinutes": 21,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 23,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 54.6,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 5.6,
+   "jobs": 8,
+   "jobMinutes": 21,
+   "githubMinutes": 21,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 5,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 4.8,
+   "jobs": 8,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 28.6,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 6.1,
+   "jobs": 8,
+   "jobMinutes": 13,
+   "githubMinutes": 13,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 5.5,
+   "jobs": 8,
+   "jobMinutes": 21,
+   "githubMinutes": 21,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 28.7,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 6.2,
+   "jobs": 8,
+   "jobMinutes": 17,
+   "githubMinutes": 17,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 60.3,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 10.6,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 5.3,
+   "jobs": 8,
+   "jobMinutes": 21,
+   "githubMinutes": 21,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 5.5,
+   "jobs": 8,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 5.7,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 5.8,
+   "jobs": 8,
+   "jobMinutes": 21,
+   "githubMinutes": 21,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 54.6,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 30.5,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 3,
+   "jobs": 8,
+   "jobMinutes": 10,
+   "githubMinutes": 10,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 3.1,
+   "jobs": 8,
+   "jobMinutes": 12,
+   "githubMinutes": 12,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 1.6,
+   "jobs": 4,
+   "jobMinutes": 2,
+   "githubMinutes": 2,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 2.9,
+   "jobs": 4,
+   "jobMinutes": 3,
+   "githubMinutes": 3,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 34.3,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 6.3,
+   "jobs": 8,
+   "jobMinutes": 18,
+   "githubMinutes": 18,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 65.9,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 16.2,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 5.3,
+   "jobs": 8,
+   "jobMinutes": 21,
+   "githubMinutes": 21,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 6.1,
+   "jobs": 8,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 11.2,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 5.7,
+   "jobs": 8,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 60.2,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 5.3,
+   "jobs": 8,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 5.6,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "code",
+   "minutes": 7.9,
+   "jobs": 7,
+   "jobMinutes": 22,
+   "githubMinutes": 22,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 7.1,
+   "jobs": 8,
+   "jobMinutes": 15,
+   "githubMinutes": 15,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 8.3,
+   "jobs": 8,
+   "jobMinutes": 22,
+   "githubMinutes": 22,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 73.7,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 24.1,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 7.5,
+   "jobs": 8,
+   "jobMinutes": 21,
+   "githubMinutes": 21,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 8.3,
+   "jobs": 8,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 19.1,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 68,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 5,
+   "jobs": 7,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 8.2,
+   "jobs": 8,
+   "jobMinutes": 23,
+   "githubMinutes": 23,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 7.8,
+   "jobs": 8,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 13.4,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 5.1,
+   "jobs": 7,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 4.8,
+   "jobs": 7,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 6,
+   "jobs": 8,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 6.1,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "code",
+   "minutes": 4.7,
+   "jobs": 8,
+   "jobMinutes": 21,
+   "githubMinutes": 21,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 80.9,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 31.2,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 6.3,
+   "jobs": 8,
+   "jobMinutes": 22,
+   "githubMinutes": 22,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 7.7,
+   "jobs": 8,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 26.3,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 12.2,
+   "jobs": 8,
+   "jobMinutes": 21,
+   "githubMinutes": 21,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 75.2,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 12,
+   "jobs": 8,
+   "jobMinutes": 22,
+   "githubMinutes": 22,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 20.6,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 5.3,
+   "jobs": 7,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 4.9,
+   "jobs": 7,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 39.6,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 9.1,
+   "jobs": 8,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 10.5,
+   "jobs": 8,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 34.6,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 12.5,
+   "jobs": 8,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 83.6,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 28.9,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 13,
+   "jobs": 8,
+   "jobMinutes": 21,
+   "githubMinutes": 21,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "code",
+   "minutes": 8.4,
+   "jobs": 8,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 90.1,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 8.4,
+   "jobs": 8,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 8.3,
+   "jobs": 8,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 4.9,
+   "jobs": 8,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 5,
+   "jobs": 8,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 0.3,
+   "jobs": 2,
+   "jobMinutes": 2,
+   "githubMinutes": 2,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "machinery",
+   "minutes": 4.7,
+   "jobs": 8,
+   "jobMinutes": 18,
+   "githubMinutes": 18,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 4.8,
+   "jobs": 8,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 0.1,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 1,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 0.1,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 1,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 0.1,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 1,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 0.1,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 1,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 0.1,
+   "jobs": 1,
+   "jobMinutes": 1,
+   "githubMinutes": 1,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "machinery",
+   "minutes": 5.4,
+   "jobs": 8,
+   "jobMinutes": 21,
+   "githubMinutes": 21,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 120.1,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 72.1,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "machinery",
+   "minutes": 3.3,
+   "jobs": 2,
+   "jobMinutes": 2,
+   "githubMinutes": 2,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 4.5,
+   "jobs": 8,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 4.7,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 126,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 5.6,
+   "jobs": 8,
+   "jobMinutes": 21,
+   "githubMinutes": 21,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 8.6,
+   "jobs": 8,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 77.6,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 5.4,
+   "jobs": 8,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 79,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 5.3,
+   "jobs": 7,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 4.6,
+   "jobs": 8,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 4.8,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 10.4,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 5.2,
+   "jobs": 8,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 131.6,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 6.1,
+   "jobs": 8,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 4.5,
+   "jobs": 7,
+   "jobMinutes": 18,
+   "githubMinutes": 18,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 6.1,
+   "jobs": 7,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 5.6,
+   "jobs": 8,
+   "jobMinutes": 21,
+   "githubMinutes": 21,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 16.6,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 137.8,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 7.3,
+   "jobs": 8,
+   "jobMinutes": 21,
+   "githubMinutes": 21,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "code",
+   "minutes": 5.2,
+   "jobs": 8,
+   "jobMinutes": 21,
+   "githubMinutes": 21,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 83.2,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 6.2,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 6,
+   "jobs": 8,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 5,
+   "jobs": 7,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 7.9,
+   "jobs": 8,
+   "jobMinutes": 21,
+   "githubMinutes": 21,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 145,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "code",
+   "minutes": 5.2,
+   "jobs": 8,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 90.4,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 7.9,
+   "jobs": 8,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 13.4,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 6.3,
+   "jobs": 8,
+   "jobMinutes": 18,
+   "githubMinutes": 18,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 6.5,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "code",
+   "minutes": 4.8,
+   "jobs": 8,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 95.8,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 8.7,
+   "jobs": 8,
+   "jobMinutes": 18,
+   "githubMinutes": 18,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 18.8,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 6.9,
+   "jobs": 8,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 12,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 5.2,
+   "jobs": 8,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 5.4,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 9.1,
+   "jobs": 8,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 151.3,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 15.6,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 5.4,
+   "jobs": 8,
+   "jobMinutes": 18,
+   "githubMinutes": 18,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 5.6,
+   "jobs": 7,
+   "jobMinutes": 17,
+   "githubMinutes": 17,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "code",
+   "minutes": 5.8,
+   "jobs": 8,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 102,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 9.9,
+   "jobs": 8,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 25.1,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 7.2,
+   "jobs": 8,
+   "jobMinutes": 21,
+   "githubMinutes": 21,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 13.2,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 11.4,
+   "jobs": 8,
+   "jobMinutes": 22,
+   "githubMinutes": 22,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 159.1,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 7.7,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 7.6,
+   "jobs": 8,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "cancelled",
+   "minutes": 2.5,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 104.5,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 27.5,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 7.1,
+   "jobs": 8,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 5.8,
+   "jobs": 7,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 6.3,
+   "jobs": 8,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 160.1,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "cancelled",
+   "minutes": 0.4,
+   "jobs": 4,
+   "jobMinutes": 2,
+   "githubMinutes": 2,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 5.1,
+   "jobs": 7,
+   "jobMinutes": 18,
+   "githubMinutes": 18,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 4.9,
+   "jobs": 7,
+   "jobMinutes": 18,
+   "githubMinutes": 18,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "code",
+   "minutes": 5.8,
+   "jobs": 8,
+   "jobMinutes": 21,
+   "githubMinutes": 21,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 107.7,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "code",
+   "minutes": 5,
+   "jobs": 7,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 36.4,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 10.7,
+   "jobs": 8,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 8.9,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 8.6,
+   "jobs": 8,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 5.7,
+   "jobs": 8,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 37.4,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 4.9,
+   "jobs": 8,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 9.8,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 4.7,
+   "jobs": 7,
+   "jobMinutes": 18,
+   "githubMinutes": 18,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 4.8,
+   "jobs": 7,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 4.9,
+   "jobs": 8,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 5,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 5.1,
+   "jobs": 7,
+   "jobMinutes": 17,
+   "githubMinutes": 17,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 4.7,
+   "jobs": 8,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 4.9,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 4.6,
+   "jobs": 7,
+   "jobMinutes": 18,
+   "githubMinutes": 18,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 6.3,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 6.1,
+   "jobs": 8,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 10.2,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 5,
+   "jobs": 8,
+   "jobMinutes": 18,
+   "githubMinutes": 18,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 4.7,
+   "jobs": 7,
+   "jobMinutes": 18,
+   "githubMinutes": 18,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 5.2,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 5,
+   "jobs": 8,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 4.5,
+   "jobs": 7,
+   "jobMinutes": 18,
+   "githubMinutes": 18,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 5,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 4.9,
+   "jobs": 8,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 5.1,
+   "jobs": 7,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 4.4,
+   "jobs": 8,
+   "jobMinutes": 19,
+   "githubMinutes": 19,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 4.6,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 4.9,
+   "jobs": 7,
+   "jobMinutes": 17,
+   "githubMinutes": 17,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 5,
+   "jobs": 7,
+   "jobMinutes": 18,
+   "githubMinutes": 18,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "machinery",
+   "minutes": 5.3,
+   "jobs": 0,
+   "jobMinutes": 0,
+   "githubMinutes": 0,
+   "runner": null
+  },
+  {
+   "day": "2026-11-01",
+   "event": "workflow_dispatch",
+   "result": "success",
+   "minutes": 5.2,
+   "jobs": 8,
+   "jobMinutes": 18,
+   "githubMinutes": 18,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 4.8,
+   "jobs": 7,
+   "jobMinutes": 18,
+   "githubMinutes": 18,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 4.4,
+   "jobs": 7,
+   "jobMinutes": 17,
+   "githubMinutes": 17,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 5.1,
+   "jobs": 7,
+   "jobMinutes": 20,
+   "githubMinutes": 20,
+   "runner": "github"
+  },
+  {
+   "day": "2026-11-01",
+   "event": "pull_request",
+   "result": "success",
+   "minutes": 4.9,
+   "jobs": 7,
+   "jobMinutes": 18,
+   "githubMinutes": 18,
+   "runner": "github"
+  }
+ ]
+}

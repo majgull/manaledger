@@ -1,0 +1,82 @@
+diff --git a/e2e/stats.spec.ts b/e2e/stats.spec.ts
+index fe49ff0..6c5ed72 100644
+--- a/e2e/stats.spec.ts
++++ b/e2e/stats.spec.ts
+@@ -142,3 +142,31 @@ test('example collection without an account: a made-up, labelled value history,
+   await expect(page.getByTestId('cardmarket')).toBeVisible()
+   await expect(page.getByTestId('price-history')).toHaveCount(0)
+ })
++
++test('price chart: the line stays inside the chart, the top tick is at or above the highest price', async ({ page, context }) => {
++  // A fixed day, so the made-up example curves are the same on every run (they used to peak above the top tick).
++  await page.clock.setFixedTime(new Date('2026-12-08T12:00:00Z'))
++  await freshDevice(context)
++  const names = ['Sol Ring', 'Shivan Dragon']
++  await seed(
++    page,
++    [{ id: 'demo1', kind: 'binder', name: 'Beispiel', demo: true }],
++    names.map((n, i) => ({ id: `d${i}`, folderId: 'demo1', card: card(n), qty: 1, foil: false, condition: 'NM', addedAt: Date.now() - 300 * 86_400_000 })) as never,
++  )
++  for (const n of names) {
++    await page.goto(`/card/${card(n).id}`)
++    const chart = page.getByTestId('price-history')
++    for (const range of ['30 Tage', '90 Tage', '1 Jahr', 'Alle']) {
++      await chart.getByRole('button', { name: range, exact: true }).click()
++      const svg = chart.locator('svg[role=img]')
++      await expect(svg).toBeVisible()
++      const box = await svg.evaluate((el) => {
++        const grid = [...el.querySelectorAll('line.grid')].map((l) => Number(l.getAttribute('y1')))
++        const line = (el.querySelector('path.line') as SVGPathElement).getBBox()
++        return { top: Math.min(...grid), bottom: Math.max(...grid), lineTop: line.y, lineBottom: line.y + line.height }
++      })
++      expect(box.lineTop, `${n}, ${range}`).toBeGreaterThanOrEqual(box.top - 0.5)
++      expect(box.lineBottom, `${n}, ${range}`).toBeLessThanOrEqual(box.bottom + 0.5)
++    }
++  }
++})
+diff --git a/src/components/Charts.tsx b/src/components/Charts.tsx
+index 71a4c07..b64693e 100644
+--- a/src/components/Charts.tsx
++++ b/src/components/Charts.tsx
+@@ -18,14 +18,19 @@ function useWidth<T extends HTMLElement>(): [React.RefObject<T | null>, number]
+   return [ref, w]
+ }
+ 
+-/** Clean axis ticks (1, 2, 2.5, 5 × 10^n). */
++/**
++ * Clean axis ticks (1, 2, 2.5, 5 × 10^n) from at or below `min` to at or above `max`,
++ * so the first and last tick enclose every value and the line stays inside the chart.
++ */
+ function ticks(min: number, max: number, count = 4): number[] {
+   if (max === min) max = min + 1
+   const raw = (max - min) / count
+   const mag = 10 ** Math.floor(Math.log10(raw))
+   const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? raw
++  const first = Math.floor(min / step + 1e-9) * step
++  const last = Math.ceil(max / step - 1e-9) * step
+   const out: number[] = []
+-  for (let v = Math.floor(min / step) * step; v <= max + step * 0.001; v += step) out.push(Math.round(v * 1e6) / 1e6)
++  for (let i = 0; first + i * step <= last + step * 0.001; i++) out.push(Math.round((first + i * step) * 1e6) / 1e6)
+   return out
+ }
+ 
+diff --git a/src/lib/whatsnew.ts b/src/lib/whatsnew.ts
+index b1a169b..7c009cc 100644
+--- a/src/lib/whatsnew.ts
++++ b/src/lib/whatsnew.ts
+@@ -42,6 +42,7 @@ export const RELEASES: Release[] = [
+         { text: 'Import und Export: Karten, die beim Import auf Englisch bleiben mussten, gehen beim Export für ManaBox wieder in der Sprache aus deiner Datei raus. Ein Doppeltipp auf „Importieren“ schließt das Ergebnis nicht mehr, bevor du es lesen kannst.' },
+         { text: 'Synchronisieren: Ist etwas zu groß dafür, sagen wir dir das jetzt einmal direkt; es bleibt auf deinem Gerät gespeichert und wird nicht bei jedem Start erneut versucht.' },
+         { text: 'Mit ← oben schließt du jetzt zuerst ein offenes Fenster, statt die Seite zu verlassen.' },
++        { text: 'Preisverlauf: Die Linie bleibt jetzt im Diagramm, auf der Kartenseite und in der Statistik; ihre Spitze ragt oben nicht mehr über den Rand.' },
+       ],
+       en: [
+         { text: 'Search: when you find a card by its German name, its German printing with German text now opens.' },
+@@ -63,6 +64,7 @@ export const RELEASES: Release[] = [
+         { text: 'Import and export: cards that had to stay English on import go out again in your file’s language when exported for ManaBox. A double tap on “Import” no longer closes the result before you can read it.' },
+         { text: 'Sync: if something is too big for it, we now tell you once, directly; it stays saved on your device and isn’t retried at every start.' },
+         { text: '← at the top now first closes an open window instead of leaving the page.' },
++        { text: 'Price history: the line now stays inside the chart, on the card page and in the statistics; its peak no longer sticks out over the top.' },
+       ],
+     },
+   },

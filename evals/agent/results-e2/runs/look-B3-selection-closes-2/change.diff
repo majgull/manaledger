@@ -1,0 +1,81 @@
+diff --git a/e2e/sheetback.spec.ts b/e2e/sheetback.spec.ts
+index 8612fa0..0b94608 100644
+--- a/e2e/sheetback.spec.ts
++++ b/e2e/sheetback.spec.ts
+@@ -33,3 +33,25 @@ test('← with a sheet opened by a tap: closes the sheet and takes its history e
+   await page.goBack()
+   await expect(page).toHaveURL(/\/$/)
+ })
++
++test('selecting text in a sheet and letting go outside it keeps the sheet open; a tap outside still closes it', async ({ page, context }) => {
++  await freshDevice(context)
++  await page.goto('/')
++  await page.locator('.folder-row').first().click()
++  await page.getByRole('button', { name: 'Ordner-Optionen' }).click()
++  const sheet = page.getByRole('dialog', { name: 'Ordner-Optionen' })
++  await expect(sheet).toBeVisible()
++  // Drag across the binder name with the mouse and let go above the sheet, on the dimmed backdrop.
++  const name = sheet.getByRole('textbox', { name: 'Ordnername' })
++  const box = (await name.boundingBox())!
++  const top = (await sheet.boundingBox())!.y
++  await page.mouse.move(box.x + box.width - 4, box.y + box.height / 2)
++  await page.mouse.down()
++  await page.mouse.move(box.x + 4, box.y + box.height / 2, { steps: 5 })
++  await page.mouse.move(box.x + 4, top - 40, { steps: 5 })
++  await page.mouse.up()
++  await expect(sheet).toBeVisible()
++  // A plain tap on the backdrop still closes it.
++  await page.mouse.click(box.x + 4, top - 40)
++  await expect(sheet).toHaveCount(0)
++})
+diff --git a/src/components/ui.tsx b/src/components/ui.tsx
+index 06e366e..c0bf33c 100644
+--- a/src/components/ui.tsx
++++ b/src/components/ui.tsx
+@@ -157,6 +157,7 @@ export function Sheet({ title, onClose, children }: { title: ReactNode; onClose:
+   // Back and Escape close the top sheet only, and Back doesn't leave the page.
+   useLayer(true, onClose)
+   const latestClose = useRef(onClose)
++  const pressedBackdrop = useRef(false)
+   useEffect(() => {
+     latestClose.current = onClose
+   })
+@@ -195,8 +196,17 @@ export function Sheet({ title, onClose, children }: { title: ReactNode; onClose:
+   }, []) // eslint-disable-line react-hooks/exhaustive-deps
+ 
+   // Portal to <body> so a sheet opened inside the full-screen scanner still sits above everything.
++  // A tap on the backdrop closes the sheet, but only when it also started there: a drag that starts
++  // in the sheet (selecting text) and ends outside sends its click to the backdrop as well.
+   return createPortal(
+-    <div className="scrim" onClick={onClose}>
++    <div
++      className="scrim"
++      onPointerDown={(e) => (pressedBackdrop.current = e.target === e.currentTarget)}
++      onClick={(e) => {
++        if (e.target === e.currentTarget && pressedBackdrop.current) onClose()
++        pressedBackdrop.current = false
++      }}
++    >
+       <div
+         ref={dialog}
+         className="sheet"
+diff --git a/src/lib/whatsnew.ts b/src/lib/whatsnew.ts
+index 5214d42..26ac193 100644
+--- a/src/lib/whatsnew.ts
++++ b/src/lib/whatsnew.ts
+@@ -43,6 +43,7 @@ export const RELEASES: Release[] = [
+         { text: 'Import und Export: Karten, die beim Import auf Englisch bleiben mussten, gehen beim Export für ManaBox wieder in der Sprache aus deiner Datei raus. Ein Doppeltipp auf „Importieren“ schließt das Ergebnis nicht mehr, bevor du es lesen kannst.' },
+         { text: 'Synchronisieren: Ist etwas zu groß dafür, sagen wir dir das jetzt einmal direkt; es bleibt auf deinem Gerät gespeichert und wird nicht bei jedem Start erneut versucht.' },
+         { text: 'Mit ← oben schließt du jetzt zuerst ein offenes Fenster, statt die Seite zu verlassen.' },
++        { text: 'Markierst du in einem Fenster Text mit der Maus und lässt erst außerhalb los, bleibt das Fenster jetzt offen.' },
+         { text: 'Preisverlauf: Die Linie ragt oben nicht mehr aus dem Diagramm heraus und überdeckt keinen Text mehr.' },
+       ],
+       en: [
+@@ -66,6 +67,7 @@ export const RELEASES: Release[] = [
+         { text: 'Import and export: cards that had to stay English on import go out again in your file’s language when exported for ManaBox. A double tap on “Import” no longer closes the result before you can read it.' },
+         { text: 'Sync: if something is too big for it, we now tell you once, directly; it stays saved on your device and isn’t retried at every start.' },
+         { text: '← at the top now first closes an open window instead of leaving the page.' },
++        { text: 'When you select text in a window with the mouse and let go outside it, the window now stays open.' },
+         { text: 'Price chart: the line no longer sticks out of the top of the chart and covers text.' },
+       ],
+     },

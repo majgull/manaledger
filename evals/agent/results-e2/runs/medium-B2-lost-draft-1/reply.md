@@ -1,0 +1,2 @@
+<!-- ai -->
+Danke, das ist ärgerlich, und du hast recht: Der Text ging verloren, sobald das Fenster zu war. Das ist jetzt behoben. Dein angefangener Text (und ob es ein Fehler, Wunsch oder eine Frage ist) bleibt erhalten, auch wenn du das Fenster schließt oder auf eine andere Seite gehst, bis du ihn abschickst. Es geht in ein paar Minuten live, sobald alle Prüfungen grün sind; du bekommst dann eine Nachricht.

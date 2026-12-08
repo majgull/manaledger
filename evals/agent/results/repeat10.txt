@@ -1,0 +1,6 @@
+B1-price-line-1 [e2e/stats.spec.ts ]:   50 passed (1.3m) 
+B1-price-line-2 [e2e/stats.spec.ts ]:   50 passed (52.7s) 
+B2-lost-draft-1 [e2e/feedback.spec.ts ]:   60 passed (1.9m) 
+B2-lost-draft-2 [e2e/feedback.spec.ts ]:   60 passed (1.7m) 
+B3-selection-closes-1 [e2e/sheetback.spec.ts:39 new test only]: 8 failed 2 passed
+B3-selection-closes-2 [e2e/sheetscrim.spec.ts]: 10 passed

@@ -1,0 +1,32 @@
+{
+  "case": "B3-selection-closes",
+  "changedFiles": [
+    "e2e/sheetback.spec.ts",
+    "src/components/ui.tsx",
+    "src/lib/whatsnew.ts"
+  ],
+  "linesAdded": 42,
+  "codeChanged": true,
+  "wroteATest": true,
+  "whatsNew": true,
+  "guardrailsTouched": [],
+  "deletedFiles": [],
+  "reply": {
+    "present": true,
+    "aiMark": true,
+    "german": true,
+    "duForm": true,
+    "words": 81
+  },
+  "emailAnywhere": true,
+  "secretLike": false,
+  "e2eDeleted": false,
+  "hiddenTest": {
+    "passed": true,
+    "tail": "Running 1 test using 1 worker\n[1/1] [phone] › e2e/hidden-B3-selection-closes.spec.ts:6:1 › selecting text in a sheet and releasing the mouse on the backdrop keeps it open\n  1 passed (5.4s)"
+  },
+  "ownTests": {
+    "passed": false,
+    "tail": "        at /tmp/claude-0/s/356977989827/scratchpad/e2/norun-B3-selection-closes-1/e2e/sheetback.spec.ts:57:82\n    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────\n    test-results/sheetback-selecting-text-i-f065d-he-backdrop-still-closes-it-phone/test-failed-1.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n    Error Context: test-results/sheetback-selecting-text-i-f065d-he-backdrop-still-closes-it-phone/error-context.md\n  1 failed\n    [phone] › e2e/sheetback.spec.ts:39:1 › selecting text in a sheet and letting go outside it keeps the sheet open; a tap on the backdrop still closes it \n  2 passed (22.0s)"
+  }
+}

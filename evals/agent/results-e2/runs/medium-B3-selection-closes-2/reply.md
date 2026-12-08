@@ -1,0 +1,2 @@
+<!-- ai -->
+Danke, dich hat das zu Recht genervt: Wenn du Text im Fenster markiert und die Maus außerhalb losgelassen hast, wurde das als Tipp auf den Hintergrund gewertet und das Fenster ging zu. Das ist behoben: Ein Fenster schließt sich jetzt nur noch, wenn du direkt auf den Hintergrund tippst oder klickst. Das gilt für alle Fenster, nicht nur für die Ordner-Optionen. Es geht in ein paar Minuten live, sobald alle Prüfungen grün sind; dann bekommst du eine Nachricht.

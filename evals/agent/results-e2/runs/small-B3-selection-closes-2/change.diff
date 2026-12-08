@@ -1,0 +1,82 @@
+diff --git a/e2e/sheetback.spec.ts b/e2e/sheetback.spec.ts
+index 8612fa0..b712d71 100644
+--- a/e2e/sheetback.spec.ts
++++ b/e2e/sheetback.spec.ts
+@@ -33,3 +33,26 @@ test('← with a sheet opened by a tap: closes the sheet and takes its history e
+   await page.goBack()
+   await expect(page).toHaveURL(/\/$/)
+ })
++
++// A text selection that starts inside a sheet and ends on the backdrop (the mouse or finger leaves
++// the sheet while selecting) is not a tap on the backdrop: the sheet stays open.
++
++test('a selection that starts in a sheet and is released outside it keeps the sheet open', async ({ page, context }) => {
++  await freshDevice(context)
++  await page.goto('/')
++  await page.locator('.folder-row').first().click()
++  await expect(page).toHaveURL(/\/folder\//)
++  await page.getByRole('button', { name: 'Ordner-Optionen' }).click()
++  const sheet = page.getByRole('dialog')
++  await expect(sheet).toBeVisible()
++  const box = (await sheet.boundingBox())!
++  // Press on the sheet's own title, drag up over the backdrop, release there.
++  await page.mouse.move(box.x + box.width / 2, box.y + 30)
++  await page.mouse.down()
++  await page.mouse.move(box.x + box.width / 2, 5, { steps: 5 })
++  await page.mouse.up()
++  await expect(sheet).toBeVisible()
++  // A plain tap on the backdrop still closes it.
++  await page.mouse.click(5, 5)
++  await expect(sheet).toHaveCount(0)
++})
+diff --git a/src/components/ui.tsx b/src/components/ui.tsx
+index 06e366e..1d90df6 100644
+--- a/src/components/ui.tsx
++++ b/src/components/ui.tsx
+@@ -194,9 +194,20 @@ export function Sheet({ title, onClose, children }: { title: ReactNode; onClose:
+     }
+   }, []) // eslint-disable-line react-hooks/exhaustive-deps
+ 
++  // A press that starts inside the sheet and is released on the backdrop (a text selection that
++  // runs past the edge) makes a click on the backdrop too: only a press that began there closes.
++  const pressedBackdrop = useRef(false)
++
+   // Portal to <body> so a sheet opened inside the full-screen scanner still sits above everything.
+   return createPortal(
+-    <div className="scrim" onClick={onClose}>
++    <div
++      className="scrim"
++      onPointerDown={(e) => (pressedBackdrop.current = e.target === e.currentTarget)}
++      onClick={(e) => {
++        if (pressedBackdrop.current && e.target === e.currentTarget) onClose()
++        pressedBackdrop.current = false
++      }}
++    >
+       <div
+         ref={dialog}
+         className="sheet"
+diff --git a/src/lib/whatsnew.ts b/src/lib/whatsnew.ts
+index 5214d42..2a795b4 100644
+--- a/src/lib/whatsnew.ts
++++ b/src/lib/whatsnew.ts
+@@ -16,6 +16,20 @@ export interface Release {
+ }
+ 
+ export const RELEASES: Release[] = [
++  {
++    id: '2026-12-08-fixes',
++    version: '1.12.2',
++    date: '2026-12-08',
++    quiet: true,
++    items: {
++      de: [
++        { text: 'Fenster: Markierst du Text und lässt die Maus oder den Finger draußen los, geht das Fenster nicht mehr zu.' },
++      ],
++      en: [
++        { text: 'Windows: if you select text and let go outside the window, the window no longer closes.' },
++      ],
++    },
++  },
+   {
+     id: '2026-11-02-fixes-2',
+     version: '1.12.1',

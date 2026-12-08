@@ -6,7 +6,8 @@ how the loop is built (the "How it's made" page, applications), `scripts/public-
 the parts that make it, at one point in time:
 
 - `CLAUDE.md`, `docs/` (the agents' instructions, decisions, operations), `.github/` (workflows, the
-  merge bot and its test), `supabase/` (migrations) and `scripts/`, from `HEAD` only: no history, no
+  merge bot and its test), `supabase/` (migrations), `scripts/` and `metrics/` (the anonymous
+  records the loop's figures come from, [metrics.md](metrics.md)), from `HEAD` only: no history, no
   issues, no pull requests;
 - left out: the app's source, its browser tests and pictures (the demo shows the app), the checks
   against the live app, the self-hosted runner's setup (the owner's home network), the Dependabot
@@ -14,9 +15,11 @@ the parts that make it, at one point in time:
 - replaced: the players' and the owner's nicknames, the old name, the database project, its public
   key and the friends' app's address; narrative details about single players and verbatim quotes
   trimmed (also in migration comments);
-- a new `README.md` that says what the copy is, what is left out and links to the demo;
+- a new `README.md` that says what the copy is, what is left out, links to the demo and shows the
+  measured figures (from `src/pages/made-metrics.json`, the same file the page reads);
 - a check at the end that fails on any private name, key, invite code or e-mail address, and on an
-  edit that no longer finds its text (so a changed doc can't slip through unedited).
+  edit that no longer finds its text (so a changed doc can't slip through unedited), and that runs
+  the two commands the README offers (the merge bot's test, recomputing the figures) in the copy.
 
 ```bash
 node scripts/public-snapshot.mjs /tmp/public-copy

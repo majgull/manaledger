@@ -1,0 +1,62 @@
+diff --git a/e2e/charts.spec.ts b/e2e/charts.spec.ts
+new file mode 100644
+index 0000000..d294b19
+--- /dev/null
++++ b/e2e/charts.spec.ts
+@@ -0,0 +1,28 @@
++import { expect, test } from '@playwright/test'
++import { ticks } from '../src/components/Charts'
++
++// Feedback: on the card page the price line went above the top of the chart. The top axis tick
++// was below the highest price (the last tick was 10 while the peak was 10.3), so the line was drawn
++// above the plot. The axis must always reach the highest value.
++
++test.describe('rules only', () => {
++  test.beforeEach(({}, info) => test.skip(info.project.name !== 'phone', 'pure functions: once'))
++
++  test('axis ticks always cover the highest value', () => {
++    const cases: [number, number][] = [
++      [8.5, 10.3], // the reported case: the peak fell between two ticks
++      [0, 10.3],
++      [0, 5],
++      [0.2, 0.31],
++      [123.4, 987.6],
++      [-3.2, 4.1],
++      [7, 7],
++    ]
++    for (const [min, max] of cases) {
++      const t = ticks(min, max)
++      expect(t[t.length - 1], `ticks for ${min}..${max}`).toBeGreaterThanOrEqual(max)
++      expect(t[0], `ticks for ${min}..${max}`).toBeLessThanOrEqual(min)
++    }
++    expect(ticks(8.5, 10.3)).toEqual([8.5, 9, 9.5, 10, 10.5])
++  })
++})
+diff --git a/src/components/Charts.tsx b/src/components/Charts.tsx
+index 71a4c07..a662765 100644
+--- a/src/components/Charts.tsx
++++ b/src/components/Charts.tsx
+@@ -18,14 +18,20 @@ function useWidth<T extends HTMLElement>(): [React.RefObject<T | null>, number]
+   return [ref, w]
+ }
+ 
+-/** Clean axis ticks (1, 2, 2.5, 5 × 10^n). */
+-function ticks(min: number, max: number, count = 4): number[] {
++/**
++ * Clean axis ticks (1, 2, 2.5, 5 × 10^n). The first tick is at or below min and the last one
++ * at or above max, so the data never sits above the top of the plot.
++ */
++export function ticks(min: number, max: number, count = 4): number[] {
+   if (max === min) max = min + 1
+   const raw = (max - min) / count
+   const mag = 10 ** Math.floor(Math.log10(raw))
+   const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? raw
+   const out: number[] = []
+-  for (let v = Math.floor(min / step) * step; v <= max + step * 0.001; v += step) out.push(Math.round(v * 1e6) / 1e6)
++  for (let v = Math.floor(min / step) * step; ; v += step) {
++    out.push(Math.round(v * 1e6) / 1e6)
++    if (v >= max - step * 0.001) break
++  }
+   return out
+ }
+ 

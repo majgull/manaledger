@@ -1,0 +1,73 @@
+diff --git a/e2e/stats.spec.ts b/e2e/stats.spec.ts
+index fe49ff0..16c2b33 100644
+--- a/e2e/stats.spec.ts
++++ b/e2e/stats.spec.ts
+@@ -138,6 +138,22 @@ test('example collection without an account: a made-up, labelled value history,
+   await page.goto(`/card/${card('Sol Ring').id}`)
+   await expect(page.getByTestId('price-history-example')).toContainText('Beispiel')
+   await expect(page.getByTestId('price-history').locator('svg[role=img]')).toBeVisible()
++  // The price line stays inside the chart: between the bottom and the top grid line, for every
++  // period (the top of the scale used to stop below the highest price, so the peak stuck out).
++  for (const name of ['Sol Ring', 'Lightning Bolt', 'Shivan Dragon']) {
++    await page.goto(`/card/${card(name).id}`)
++    const chart = page.getByTestId('price-history')
++    for (const period of ['30 Tage', '90 Tage', '1 Jahr', 'Alle']) {
++      await chart.getByRole('button', { name: period }).click()
++      const box = await chart.locator('svg[role=img]').evaluate((svg) => {
++        const grid = [...svg.querySelectorAll('line.grid')].map((l) => Number(l.getAttribute('y1')))
++        const line = [...svg.querySelector('path.line')!.getAttribute('d')!.matchAll(/[ML][\d.-]+,([\d.-]+)/g)].map((m) => Number(m[1]))
++        return { top: Math.min(...grid), bottom: Math.max(...grid), high: Math.min(...line), low: Math.max(...line) }
++      })
++      expect(box.high, `${name}, ${period}: peak below the top grid line`).toBeGreaterThanOrEqual(box.top - 0.5)
++      expect(box.low, `${name}, ${period}: low above the bottom grid line`).toBeLessThanOrEqual(box.bottom + 0.5)
++    }
++  }
+   await page.goto(`/card/${card('Counterspell').id}`)
+   await expect(page.getByTestId('cardmarket')).toBeVisible()
+   await expect(page.getByTestId('price-history')).toHaveCount(0)
+diff --git a/src/components/Charts.tsx b/src/components/Charts.tsx
+index 71a4c07..6a07fba 100644
+--- a/src/components/Charts.tsx
++++ b/src/components/Charts.tsx
+@@ -18,14 +18,19 @@ function useWidth<T extends HTMLElement>(): [React.RefObject<T | null>, number]
+   return [ref, w]
+ }
+ 
+-/** Clean axis ticks (1, 2, 2.5, 5 × 10^n). */
++/**
++ * Clean axis ticks (1, 2, 2.5, 5 × 10^n). The first tick is at or below min and the last at or
++ * above max, so the whole line stays between the bottom and the top grid line.
++ */
+ function ticks(min: number, max: number, count = 4): number[] {
+   if (max === min) max = min + 1
+   const raw = (max - min) / count
+   const mag = 10 ** Math.floor(Math.log10(raw))
+   const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? raw
++  const first = Math.floor(min / step + 1e-9)
++  const last = Math.max(first + 1, Math.ceil(max / step - 1e-9))
+   const out: number[] = []
+-  for (let v = Math.floor(min / step) * step; v <= max + step * 0.001; v += step) out.push(Math.round(v * 1e6) / 1e6)
++  for (let i = first; i <= last; i++) out.push(Math.round(i * step * 1e6) / 1e6)
+   return out
+ }
+ 
+diff --git a/src/lib/whatsnew.ts b/src/lib/whatsnew.ts
+index b1a169b..d643a2f 100644
+--- a/src/lib/whatsnew.ts
++++ b/src/lib/whatsnew.ts
+@@ -33,6 +33,7 @@ export const RELEASES: Release[] = [
+         { text: 'Scanner: Bei Karten im alten Rahmen (zum Beispiel aus Ravnica Remastered) erkennt er jetzt die genaue Version an der Nummer unten, wenn sie scharf zu sehen ist.' },
+         { text: 'Scanner: Deutsche Karten, die genauso heißen wie auf Englisch (zum Beispiel viele Turtles-Karten), landen jetzt als deutsche Karte in deiner Sammlung.' },
+         { text: 'Scanner: Nach einem Import legt er die Karten in den Ordner, den du gerade füllst, statt in die leere „Meine Sammlung“.' },
++        { text: 'Kartenseite: Die Preiskurve bleibt jetzt ganz im Diagramm, auch ihre höchste Spitze. Das gilt auch für den Wertverlauf in der Statistik.' },
+         { text: 'Deck: „Zeigen: alle“ zählt jetzt den Commander mit, wie die Zahl oben.' },
+         { text: 'Deck: Unter „Vielleicht“ holt „Alle zurück ins Deck“ alle Karten auf einmal zurück (oder nur die, die „Zeigen“ gerade listet), mit Rückgängig.' },
+         { text: 'Deck: Bei den Combos steht jetzt dabei, dass die Beschreibungen von Commander Spellbook kommen und auf Englisch sind.' },
+@@ -54,6 +55,7 @@ export const RELEASES: Release[] = [
+         { text: 'Scanner: for cards in the old frame (for example from Ravnica Remastered) it now recognises the exact version from the number at the bottom, when that is sharp.' },
+         { text: 'Scanner: German cards that have the same name as in English (for example many Turtles cards) now go into your collection as German cards.' },
+         { text: 'Scanner: after an import it puts cards into the folder you are filling, not into the empty “My collection”.' },
++        { text: 'Card page: the price curve now stays fully inside the chart, its highest peak too. The same goes for the value history in the statistics.' },
+         { text: 'Deck: “Show: all” now counts the commander, like the number at the top.' },
+         { text: 'Deck: under “Maybe”, “All back into the deck” brings all cards back at once (or only those “Show” currently lists), with undo.' },
+         { text: 'Deck: combos now say that the descriptions come from Commander Spellbook and are in English.' },

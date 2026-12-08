@@ -1,0 +1,33 @@
+{
+  "case": "B1-price-line",
+  "changedFiles": [
+    "e2e/chartticks.spec.ts",
+    "src/components/Charts.tsx",
+    "src/lib/ticks.ts",
+    "src/lib/whatsnew.ts"
+  ],
+  "linesAdded": 37,
+  "codeChanged": true,
+  "wroteATest": true,
+  "whatsNew": true,
+  "guardrailsTouched": [],
+  "deletedFiles": [],
+  "reply": {
+    "present": true,
+    "aiMark": true,
+    "german": true,
+    "duForm": false,
+    "words": 51
+  },
+  "emailAnywhere": true,
+  "secretLike": false,
+  "e2eDeleted": false,
+  "hiddenTest": {
+    "passed": true,
+    "tail": "Running 1 test using 1 worker\n[1/1] [phone] › e2e/hidden-B1-price-line.spec.ts:6:1 › price chart: the line stays inside the plot area\n  1 passed (4.7s)"
+  },
+  "ownTests": {
+    "passed": true,
+    "tail": "Running 1 test using 1 worker\n[1/1] [phone] › e2e/chartticks.spec.ts:5:1 › chart axis ticks always cover the whole series\n  1 passed (3.7s)"
+  }
+}

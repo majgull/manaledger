@@ -1,0 +1,2 @@
+<!-- ai -->
+Danke, das ist ärgerlich, wenn der ganze Text weg ist. Wir haben es behoben: Dein angefangener Text (und ob es ein Fehler, Wunsch oder eine Frage ist) bleibt jetzt auf deinem Gerät erhalten, auch wenn du das Fenster schließt oder die Seite wechselst. Er verschwindet erst, wenn du ihn abschickst. Das ist in ein paar Minuten live, sobald alle Prüfungen grün sind; du bekommst dann eine Nachricht.

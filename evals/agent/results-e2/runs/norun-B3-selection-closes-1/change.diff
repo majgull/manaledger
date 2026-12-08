@@ -1,0 +1,87 @@
+diff --git a/e2e/sheetback.spec.ts b/e2e/sheetback.spec.ts
+index 8612fa0..83db76b 100644
+--- a/e2e/sheetback.spec.ts
++++ b/e2e/sheetback.spec.ts
+@@ -33,3 +33,32 @@ test('← with a sheet opened by a tap: closes the sheet and takes its history e
+   await page.goBack()
+   await expect(page).toHaveURL(/\/$/)
+ })
++
++// Selecting text in a sheet with the mouse and letting go a little outside it fires a click on the
++// backdrop (the nearest element both ends share); that must not close the sheet.
++test('selecting text in a sheet and letting go outside it keeps the sheet open; a tap on the backdrop still closes it', async ({ page, context }) => {
++  await freshDevice(context)
++  await page.goto('/')
++  await page.locator('.folder-row').first().click()
++  await expect(page).toHaveURL(/\/folder\//)
++  await page.getByRole('button', { name: 'Ordner-Optionen' }).click()
++  const sheet = page.getByRole('dialog', { name: 'Ordner-Optionen' })
++  await expect(sheet).toBeVisible()
++  const title = (await sheet.locator('h2').boundingBox())!
++  const box = (await sheet.boundingBox())!
++  const outside = { x: box.x + 20, y: box.y - 40 } // above the sheet, on the backdrop
++
++  // Press on the title, drag across it and let go above the sheet.
++  await page.mouse.move(title.x + 2, title.y + title.height / 2)
++  await page.mouse.down()
++  await page.mouse.move(title.x + title.width - 2, title.y + title.height / 2, { steps: 5 })
++  await page.mouse.move(outside.x, outside.y, { steps: 5 })
++  await page.mouse.up()
++  await expect.poll(() => page.evaluate(() => getSelection()?.toString() ?? '')).toContain('Ordner')
++  await page.waitForTimeout(300)
++  await expect(sheet).toBeVisible()
++
++  // A tap that starts and ends on the backdrop still closes it.
++  await page.mouse.click(outside.x, outside.y)
++  await expect(sheet).toHaveCount(0)
++})
+diff --git a/src/components/ui.tsx b/src/components/ui.tsx
+index 06e366e..c830bea 100644
+--- a/src/components/ui.tsx
++++ b/src/components/ui.tsx
+@@ -160,6 +160,9 @@ export function Sheet({ title, onClose, children }: { title: ReactNode; onClose:
+   useEffect(() => {
+     latestClose.current = onClose
+   })
++  // A tap on the backdrop closes the sheet, but only one that also started there: selecting text
++  // in the sheet and letting go outside it fires a click on the backdrop too, and must not close it.
++  const pressedBackdrop = useRef(false)
+ 
+   useEffect(() => {
+     const el = dialog.current!
+@@ -196,7 +199,14 @@ export function Sheet({ title, onClose, children }: { title: ReactNode; onClose:
+ 
+   // Portal to <body> so a sheet opened inside the full-screen scanner still sits above everything.
+   return createPortal(
+-    <div className="scrim" onClick={onClose}>
++    <div
++      className="scrim"
++      onPointerDown={(e) => (pressedBackdrop.current = e.target === e.currentTarget)}
++      onClick={(e) => {
++        if (e.target === e.currentTarget && pressedBackdrop.current) onClose()
++        pressedBackdrop.current = false
++      }}
++    >
+       <div
+         ref={dialog}
+         className="sheet"
+diff --git a/src/lib/whatsnew.ts b/src/lib/whatsnew.ts
+index 5214d42..472d424 100644
+--- a/src/lib/whatsnew.ts
++++ b/src/lib/whatsnew.ts
+@@ -44,6 +44,7 @@ export const RELEASES: Release[] = [
+         { text: 'Synchronisieren: Ist etwas zu groß dafür, sagen wir dir das jetzt einmal direkt; es bleibt auf deinem Gerät gespeichert und wird nicht bei jedem Start erneut versucht.' },
+         { text: 'Mit ← oben schließt du jetzt zuerst ein offenes Fenster, statt die Seite zu verlassen.' },
+         { text: 'Preisverlauf: Die Linie ragt oben nicht mehr aus dem Diagramm heraus und überdeckt keinen Text mehr.' },
++        { text: 'Fenster: Markierst du Text mit der Maus und lässt knapp außerhalb vom Fenster los, geht es nicht mehr zu.' },
+       ],
+       en: [
+         { text: 'Bug, wish or question: your unfinished text is now kept, even if you close the window or switch pages.' },
+@@ -67,6 +68,7 @@ export const RELEASES: Release[] = [
+         { text: 'Sync: if something is too big for it, we now tell you once, directly; it stays saved on your device and isn’t retried at every start.' },
+         { text: '← at the top now first closes an open window instead of leaving the page.' },
+         { text: 'Price chart: the line no longer sticks out of the top of the chart and covers text.' },
++        { text: 'Windows: selecting text with the mouse and letting go just outside the window no longer closes it.' },
+       ],
+     },
+   },

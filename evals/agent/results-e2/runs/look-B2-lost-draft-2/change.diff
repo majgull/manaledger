@@ -1,0 +1,114 @@
+diff --git a/docs/feedback-loop.md b/docs/feedback-loop.md
+index de66ff9..998aa70 100644
+--- a/docs/feedback-loop.md
++++ b/docs/feedback-loop.md
+@@ -25,7 +25,10 @@ a change that is live (or an answer), and what they see on the way.
+   "Etwas anderes" (something else); "Etwas funktioniert nicht" (bug), "Ich wünsche mir …" (wish) or
+   "Ich hab eine Frage" (question); text, an automatic screenshot of the page (to mark up with box,
+   arrow or pen), and for bugs **🚨 Dringend** (urgent). "Diese Seite" also sends the page's cards
+-  (names, quantities, marks, notes; no prices). The form also lives at `/feedback`.
++  (names, quantities, marks, notes; no prices). The form also lives at `/feedback`. What they
++  type (and the kind) is kept on the device until it is sent (`mtg-feedback-draft` in
++  localStorage, one draft for the sheet and `/feedback`), so closing the sheet, changing pages or
++  closing the app doesn't lose it; the screenshot is not kept.
+ - **Questions** can be about the page, their cards and decks, rules, prices or how to play. The
+   feedback agent answers in the conversation, grounded in the page data (and more data the user
+   shares when asked), card data, the rules and the web, with sources; answers can carry a small
+diff --git a/e2e/feedback.spec.ts b/e2e/feedback.spec.ts
+index c80a952..8c5d9f5 100644
+--- a/e2e/feedback.spec.ts
++++ b/e2e/feedback.spec.ts
+@@ -167,3 +167,32 @@ test('too many reports: the message says the limits, the text stays', async ({ p
+   await expect(page.getByRole('status')).toHaveText('Das sind gerade viele Nachrichten (höchstens 5 pro Stunde und 10 am Tag). Bitte warte ein bisschen.')
+   await expect(page.getByRole('textbox', { name: 'Was ist passiert, und was hast du erwartet?' })).toHaveValue('Noch eine Meldung')
+ })
++
++test('a half-written message stays until it is sent: closing the sheet, another page, a reload', async ({ page, context }) => {
++  await freshDevice(context, { sync: true })
++  await page.goto('/settings')
++  await page.getByTestId('feedback-fab').click()
++  const sheet = page.getByRole('dialog', { name: 'Fehler, Wunsch oder Frage' })
++  await sheet.getByRole('button', { name: 'Ich wünsche mir …' }).click()
++  await sheet.getByRole('textbox').fill('Eine Liste meiner doppelten Karten')
++  await sheet.getByRole('button', { name: 'Schließen' }).click()
++  await expect(sheet).toHaveCount(0)
++
++  // Another page, the app closed and opened again: the wish is still there, as a wish.
++  await page.goto('/decks')
++  await page.reload()
++  await page.getByTestId('feedback-fab').click()
++  await expect(sheet.getByRole('textbox', { name: 'Was soll die App können?' })).toHaveValue('Eine Liste meiner doppelten Karten')
++  await expect(sheet.getByRole('button', { name: 'Ich wünsche mir …' })).toHaveAttribute('aria-pressed', 'true')
++  await sheet.getByRole('button', { name: 'Schließen' }).click()
++
++  // The same draft on the feedback page; sent, it is gone.
++  await page.goto('/feedback')
++  const box = page.getByRole('textbox', { name: 'Was soll die App können?' })
++  await expect(box).toHaveValue('Eine Liste meiner doppelten Karten')
++  await page.getByRole('button', { name: 'Senden' }).click()
++  await expect(page.getByRole('status')).toHaveText('Danke! Deine Nachricht wurde gesendet.')
++  await expect(box).toHaveValue('')
++  await page.reload()
++  await expect(page.getByRole('textbox', { name: 'Was ist passiert, und was hast du erwartet?' })).toHaveValue('')
++})
+diff --git a/src/components/FeedbackForm.tsx b/src/components/FeedbackForm.tsx
+index 08b1e78..58241e0 100644
+--- a/src/components/FeedbackForm.tsx
++++ b/src/components/FeedbackForm.tsx
+@@ -68,10 +68,34 @@ export function kindLabel(kind: string, t: ReturnType<typeof useT>): string {
+   return ({ bug: t('Bug'), wish: t('Wish'), question: t('Question'), proposal: `💡 ${t('Proposal')}` } as Record<string, string>)[kind] ?? t('Wish')
+ }
+ 
++// The text being written stays on this device until it is sent: closing the sheet, going to another
++// page or closing the app doesn't lose it. One draft, shared by the sheet and the feedback page.
++const DRAFT_KEY = 'mtg-feedback-draft'
++type Draft = { kind: FeedbackKind; message: string }
++function loadDraft(): Draft | null {
++  try {
++    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null') as Draft | null
++    return d && typeof d.message === 'string' && ['bug', 'wish', 'question'].includes(d.kind) ? d : null
++  } catch {
++    return null
++  }
++}
++function saveDraft(d: Draft) {
++  try {
++    if (d.message.trim()) localStorage.setItem(DRAFT_KEY, JSON.stringify(d))
++    else localStorage.removeItem(DRAFT_KEY)
++  } catch {
++    /* storage blocked: the text just isn't kept */
++  }
++}
++
+ export function FeedbackForm({ from, autoShot, onSent, inSheet = false }: { from: string; autoShot?: Promise<string | null>; onSent?: () => void; inSheet?: boolean }) {
+   const t = useT()
+-  const [kind, setKind] = useState<FeedbackKind>('bug')
+-  const [message, setMessage] = useState('')
++  const [draft] = useState(loadDraft)
++  // Questions need the inbox: a question drafted elsewhere becomes a wish where there is none.
++  const [kind, setKind] = useState<FeedbackKind>(() => (draft?.kind === 'question' && feedbackTarget() !== 'supabase' ? 'wish' : (draft?.kind ?? 'bug')))
++  const [message, setMessage] = useState(draft?.message ?? '')
++  useEffect(() => saveDraft({ kind, message }), [kind, message])
+   // The screenshot: taken automatically (sheet) or picked by hand. An automatic one only goes with "this page".
+   const [shot, setShot] = useState<{ src: string; auto: boolean } | undefined>()
+   const [capturing, setCapturing] = useState(!!autoShot)
+diff --git a/src/lib/whatsnew.ts b/src/lib/whatsnew.ts
+index e009e23..f9661f3 100644
+--- a/src/lib/whatsnew.ts
++++ b/src/lib/whatsnew.ts
+@@ -43,6 +43,7 @@ export const RELEASES: Release[] = [
+         { text: 'Synchronisieren: Ist etwas zu groß dafür, sagen wir dir das jetzt einmal direkt; es bleibt auf deinem Gerät gespeichert und wird nicht bei jedem Start erneut versucht.' },
+         { text: 'Mit ← oben schließt du jetzt zuerst ein offenes Fenster, statt die Seite zu verlassen.' },
+         { text: 'Preisverlauf: Die Linie ragt oben nicht mehr aus dem Diagramm heraus und überdeckt keinen Text mehr.' },
++        { text: 'Fehler, Wunsch oder Frage: Was du schreibst, bleibt jetzt stehen, bis du es abschickst, auch wenn du das Fenster zumachst oder auf eine andere Seite gehst.' },
+       ],
+       en: [
+         { text: 'Search: when you find a card by its German name, its German printing with German text now opens.' },
+@@ -65,6 +66,7 @@ export const RELEASES: Release[] = [
+         { text: 'Sync: if something is too big for it, we now tell you once, directly; it stays saved on your device and isn’t retried at every start.' },
+         { text: '← at the top now first closes an open window instead of leaving the page.' },
+         { text: 'Price chart: the line no longer sticks out of the top of the chart and covers text.' },
++        { text: 'Bug, wish or question: what you write now stays until you send it, even if you close the window or go to another page.' },
+       ],
+     },
+   },

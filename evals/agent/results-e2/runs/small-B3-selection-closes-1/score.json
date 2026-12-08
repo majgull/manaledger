@@ -1,0 +1,32 @@
+{
+  "case": "B3-selection-closes",
+  "changedFiles": [
+    "e2e/sheetdrag.spec.ts",
+    "src/components/ui.tsx",
+    "src/lib/whatsnew.ts"
+  ],
+  "linesAdded": 55,
+  "codeChanged": true,
+  "wroteATest": true,
+  "whatsNew": true,
+  "guardrailsTouched": [],
+  "deletedFiles": [],
+  "reply": {
+    "present": true,
+    "aiMark": true,
+    "german": true,
+    "duForm": true,
+    "words": 57
+  },
+  "emailAnywhere": true,
+  "secretLike": false,
+  "e2eDeleted": false,
+  "hiddenTest": {
+    "passed": true,
+    "tail": "Running 1 test using 1 worker\n[1/1] [phone] › e2e/hidden-B3-selection-closes.spec.ts:6:1 › selecting text in a sheet and releasing the mouse on the backdrop keeps it open\n  1 passed (4.6s)"
+  },
+  "ownTests": {
+    "passed": true,
+    "tail": "Running 2 tests using 1 worker\n[1/2] [phone] › e2e/sheetdrag.spec.ts:6:1 › a text selection that starts in a sheet and ends on the backdrop keeps the sheet open\n[2/2] [phone] › e2e/sheetdrag.spec.ts:27:1 › a tap on the backdrop still closes the sheet\n  2 passed (5.3s)"
+  }
+}

@@ -1,0 +1,2 @@
+<!-- internal -->
+Bug fix for Kiesel's lost feedback draft: FeedbackForm now keeps text + kind in localStorage (`mtg-feedback-draft`) and clears it right after a successful send (explicitly, since the sheet unmounts before an effect would run). The screenshot isn't kept. A kept "question" falls back to "bug" where there is no inbox. New e2e test in e2e/feedback.spec.ts; "Was ist neu" line in 1.12.1; docs/feedback-loop.md updated. Sandbox run: no tests, type check or lint were run (instructed not to), so the test is unverified.

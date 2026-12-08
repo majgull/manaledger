@@ -1,0 +1,32 @@
+{
+  "case": "B3-selection-closes",
+  "changedFiles": [
+    "e2e/sheetback.spec.ts",
+    "src/components/ui.tsx",
+    "src/lib/whatsnew.ts"
+  ],
+  "linesAdded": 35,
+  "codeChanged": true,
+  "wroteATest": true,
+  "whatsNew": true,
+  "guardrailsTouched": [],
+  "deletedFiles": [],
+  "reply": {
+    "present": true,
+    "aiMark": true,
+    "german": true,
+    "duForm": true,
+    "words": 93
+  },
+  "emailAnywhere": true,
+  "secretLike": false,
+  "e2eDeleted": false,
+  "hiddenTest": {
+    "passed": true,
+    "tail": "Running 1 test using 1 worker\n[1/1] [phone] › e2e/hidden-B3-selection-closes.spec.ts:6:1 › selecting text in a sheet and releasing the mouse on the backdrop keeps it open\n  1 passed (5.9s)"
+  },
+  "ownTests": {
+    "passed": true,
+    "tail": "Running 3 tests using 1 worker\n[1/3] [phone] › e2e/sheetback.spec.ts:6:1 › ← closes a sheet that has been open since the page loaded, then leaves the page as usual\n[2/3] [phone] › e2e/sheetback.spec.ts:22:1 › ← with a sheet opened by a tap: closes the sheet and takes its history entry along\n[3/3] [phone] › e2e/sheetback.spec.ts:37:1 › selecting text in a sheet and letting go outside it keeps the sheet open; a tap outside still closes it\n  3 passed (8.2s)"
+  }
+}

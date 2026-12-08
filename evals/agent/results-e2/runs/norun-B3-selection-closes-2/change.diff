@@ -1,0 +1,97 @@
+diff --git a/e2e/sheetback.spec.ts b/e2e/sheetback.spec.ts
+index 8612fa0..9da6460 100644
+--- a/e2e/sheetback.spec.ts
++++ b/e2e/sheetback.spec.ts
+@@ -33,3 +33,40 @@ test('← with a sheet opened by a tap: closes the sheet and takes its history e
+   await page.goBack()
+   await expect(page).toHaveURL(/\/$/)
+ })
++
++// Selecting text in a sheet with the mouse and letting go a little outside it ends in a click on
++// the backdrop; that must not close the sheet. A press that begins on the backdrop still does.
++test('selecting text in a sheet and letting go over the backdrop keeps the sheet open', async ({ page, context }) => {
++  await freshDevice(context)
++  await page.goto('/')
++  await page.locator('.folder-row').first().click()
++  await expect(page).toHaveURL(/\/folder\//)
++  await page.getByRole('button', { name: 'Ordner-Optionen' }).click()
++  const sheet = page.getByRole('dialog', { name: 'Ordner-Optionen' })
++  await expect(sheet).toBeVisible()
++  // Wait until the sheet has risen into place, so the press lands where it was measured.
++  await page.waitForTimeout(300)
++
++  const name = sheet.getByRole('textbox', { name: 'Ordnername' })
++  const field = (await name.boundingBox())!
++  const box = (await sheet.boundingBox())!
++  const scrimY = Math.max(5, box.y / 2) // above the sheet: the backdrop
++  await page.mouse.move(field.x + field.width - 4, field.y + field.height / 2)
++  await page.mouse.down()
++  await page.mouse.move(field.x + 4, field.y + field.height / 2, { steps: 5 })
++  await page.mouse.move(field.x + 4, scrimY, { steps: 5 })
++  await page.mouse.up()
++  await expect(sheet).toBeVisible()
++  // The same the other way round, starting on the sheet's title.
++  const title = (await sheet.locator('header h2').boundingBox())!
++  await page.mouse.move(title.x + 2, title.y + title.height / 2)
++  await page.mouse.down()
++  await page.mouse.move(title.x + 2, scrimY, { steps: 5 })
++  await page.mouse.up()
++  await expect(sheet).toBeVisible()
++
++  // A tap on the backdrop itself still closes it.
++  await page.mouse.click(box.x + box.width / 2, scrimY)
++  await expect(sheet).toHaveCount(0)
++  await expect(page).toHaveURL(/\/folder\//)
++})
+diff --git a/src/components/ui.tsx b/src/components/ui.tsx
+index 06e366e..1f2c6b6 100644
+--- a/src/components/ui.tsx
++++ b/src/components/ui.tsx
+@@ -160,6 +160,9 @@ export function Sheet({ title, onClose, children }: { title: ReactNode; onClose:
+   useEffect(() => {
+     latestClose.current = onClose
+   })
++  // Where the last press on the backdrop or the sheet began. Selecting text in the sheet and letting
++  // go over the backdrop ends in a click on the backdrop too; only a press that began there closes.
++  const pressedOn = useRef<EventTarget | null>(null)
+ 
+   useEffect(() => {
+     const el = dialog.current!
+@@ -196,7 +199,16 @@ export function Sheet({ title, onClose, children }: { title: ReactNode; onClose:
+ 
+   // Portal to <body> so a sheet opened inside the full-screen scanner still sits above everything.
+   return createPortal(
+-    <div className="scrim" onClick={onClose}>
++    <div
++      className="scrim"
++      onPointerDown={(e) => (pressedOn.current = e.target)}
++      onClick={(e) => {
++        const from = pressedOn.current
++        pressedOn.current = null
++        // No press seen (a click from a script or assistive technology): it closes as before.
++        if (e.target === e.currentTarget && (from === null || from === e.currentTarget)) onClose()
++      }}
++    >
+       <div
+         ref={dialog}
+         className="sheet"
+diff --git a/src/lib/whatsnew.ts b/src/lib/whatsnew.ts
+index 5214d42..ec7d34c 100644
+--- a/src/lib/whatsnew.ts
++++ b/src/lib/whatsnew.ts
+@@ -44,6 +44,7 @@ export const RELEASES: Release[] = [
+         { text: 'Synchronisieren: Ist etwas zu groß dafür, sagen wir dir das jetzt einmal direkt; es bleibt auf deinem Gerät gespeichert und wird nicht bei jedem Start erneut versucht.' },
+         { text: 'Mit ← oben schließt du jetzt zuerst ein offenes Fenster, statt die Seite zu verlassen.' },
+         { text: 'Preisverlauf: Die Linie ragt oben nicht mehr aus dem Diagramm heraus und überdeckt keinen Text mehr.' },
++        { text: 'Markierst du in einem Fenster Text und lässt die Maus außerhalb davon los, bleibt das Fenster jetzt offen.' },
+       ],
+       en: [
+         { text: 'Bug, wish or question: your unfinished text is now kept, even if you close the window or switch pages.' },
+@@ -67,6 +68,7 @@ export const RELEASES: Release[] = [
+         { text: 'Sync: if something is too big for it, we now tell you once, directly; it stays saved on your device and isn’t retried at every start.' },
+         { text: '← at the top now first closes an open window instead of leaving the page.' },
+         { text: 'Price chart: the line no longer sticks out of the top of the chart and covers text.' },
++        { text: 'If you select text in a window and let go of the mouse outside it, the window now stays open.' },
+       ],
+     },
+   },

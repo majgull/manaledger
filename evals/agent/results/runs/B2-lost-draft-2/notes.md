@@ -1,0 +1,2 @@
+<!-- internal -->
+Bug fix (no decision needed): the feedback form now keeps an unsent draft (text + kind, not the screenshot) in localStorage (`mtg-feedback-draft`, src/lib/feedback.ts `feedbackDraft`/`saveFeedbackDraft`), restored by both the 💬 sheet and /feedback, cleared on a successful send. New test in e2e/feedback.spec.ts; "Was ist neu" line added to 1.12.1; docs/feedback-loop.md updated. Branch/PR skipped in this sandbox: committed locally.

@@ -1,0 +1,100 @@
+diff --git a/e2e/feedback.spec.ts b/e2e/feedback.spec.ts
+index c80a952..9c636ed 100644
+--- a/e2e/feedback.spec.ts
++++ b/e2e/feedback.spec.ts
+@@ -167,3 +167,22 @@ test('too many reports: the message says the limits, the text stays', async ({ p
+   await expect(page.getByRole('status')).toHaveText('Das sind gerade viele Nachrichten (höchstens 5 pro Stunde und 10 am Tag). Bitte warte ein bisschen.')
+   await expect(page.getByRole('textbox', { name: 'Was ist passiert, und was hast du erwartet?' })).toHaveValue('Noch eine Meldung')
+ })
++
++test('an unsent feedback text stays when the sheet is closed and the page changed, and is gone once sent', async ({ page, context }) => {
++  await freshDevice(context)
++  await page.goto('/settings')
++  await page.getByTestId('feedback-fab').click()
++  const sheet = page.getByRole('dialog', { name: 'Fehler, Wunsch oder Frage' })
++  await sheet.getByRole('button', { name: 'Ich wünsche mir …' }).click()
++  await sheet.getByRole('textbox').fill('Ein Wunsch, der noch nicht fertig ist')
++  await page.keyboard.press('Escape')
++  await expect(sheet).toHaveCount(0)
++  await page.goto('/decks')
++  await page.getByTestId('feedback-fab').click()
++  await expect(sheet.getByRole('textbox')).toHaveValue('Ein Wunsch, der noch nicht fertig ist')
++  await expect(sheet.getByRole('button', { name: 'Ich wünsche mir …' })).toHaveAttribute('aria-pressed', 'true')
++  await sheet.getByRole('button', { name: 'Senden', exact: true }).click()
++  await expect(sheet).toHaveCount(0)
++  await page.getByTestId('feedback-fab').click()
++  await expect(sheet.getByRole('textbox')).toHaveValue('')
++})
+diff --git a/src/components/FeedbackForm.tsx b/src/components/FeedbackForm.tsx
+index 08b1e78..31f4f47 100644
+--- a/src/components/FeedbackForm.tsx
++++ b/src/components/FeedbackForm.tsx
+@@ -13,6 +13,27 @@ import { NicknameField } from './Account'
+ import { Sheet, toast } from './ui'
+ import { Annotate } from './Annotate'
+ 
++const DRAFT_KEY = 'manaledger.feedback-draft'
++
++/** The unsent text (and type), kept on this device until it is sent, so closing the sheet or leaving the page loses nothing. */
++function readDraft(): { kind: FeedbackKind; message: string } {
++  try {
++    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null') as { kind?: string; message?: string } | null
++    const kind = d?.kind === 'wish' || d?.kind === 'question' ? d.kind : 'bug'
++    return { kind, message: typeof d?.message === 'string' ? d.message.slice(0, 5000) : '' }
++  } catch {
++    return { kind: 'bug', message: '' }
++  }
++}
++function saveDraft(kind: FeedbackKind, message: string) {
++  try {
++    if (message) localStorage.setItem(DRAFT_KEY, JSON.stringify({ kind, message }))
++    else localStorage.removeItem(DRAFT_KEY)
++  } catch {
++    /* storage full or blocked: the draft just isn't kept */
++  }
++}
++
+ const EMAIL = import.meta.env.VITE_FEEDBACK_EMAIL as string | undefined
+ 
+ /** "Mono-Rot Burn", "Sammlung", "Suche" …: what a path shows, in words. */
+@@ -70,8 +91,10 @@ export function kindLabel(kind: string, t: ReturnType<typeof useT>): string {
+ 
+ export function FeedbackForm({ from, autoShot, onSent, inSheet = false }: { from: string; autoShot?: Promise<string | null>; onSent?: () => void; inSheet?: boolean }) {
+   const t = useT()
+-  const [kind, setKind] = useState<FeedbackKind>('bug')
+-  const [message, setMessage] = useState('')
++  const [draft] = useState(readDraft)
++  const [kind, setKind] = useState<FeedbackKind>(draft.kind)
++  const [message, setMessage] = useState(draft.message)
++  useEffect(() => saveDraft(kind, message), [kind, message])
+   // The screenshot: taken automatically (sheet) or picked by hand. An automatic one only goes with "this page".
+   const [shot, setShot] = useState<{ src: string; auto: boolean } | undefined>()
+   const [capturing, setCapturing] = useState(!!autoShot)
+@@ -113,6 +136,7 @@ export function FeedbackForm({ from, autoShot, onSent, inSheet = false }: { from
+     try {
+       await sendFeedback(kind, message, shown?.src, hasData && withData, about === 'page' ? from : '', urgent && kind === 'bug')
+       void loadInbox()
++      saveDraft(kind, '')
+       setMessage('')
+       setShot(undefined)
+       setUrgent(false)
+diff --git a/src/lib/whatsnew.ts b/src/lib/whatsnew.ts
+index e009e23..e9eeda4 100644
+--- a/src/lib/whatsnew.ts
++++ b/src/lib/whatsnew.ts
+@@ -42,6 +42,7 @@ export const RELEASES: Release[] = [
+         { text: 'Import und Export: Karten, die beim Import auf Englisch bleiben mussten, gehen beim Export für ManaBox wieder in der Sprache aus deiner Datei raus. Ein Doppeltipp auf „Importieren“ schließt das Ergebnis nicht mehr, bevor du es lesen kannst.' },
+         { text: 'Synchronisieren: Ist etwas zu groß dafür, sagen wir dir das jetzt einmal direkt; es bleibt auf deinem Gerät gespeichert und wird nicht bei jedem Start erneut versucht.' },
+         { text: 'Mit ← oben schließt du jetzt zuerst ein offenes Fenster, statt die Seite zu verlassen.' },
++        { text: 'Nachricht an uns: Dein angefangener Text bleibt jetzt erhalten, auch wenn du das Fenster schließt oder die Seite wechselst, bis du ihn abschickst.' },
+         { text: 'Preisverlauf: Die Linie ragt oben nicht mehr aus dem Diagramm heraus und überdeckt keinen Text mehr.' },
+       ],
+       en: [
+@@ -64,6 +65,7 @@ export const RELEASES: Release[] = [
+         { text: 'Import and export: cards that had to stay English on import go out again in your file’s language when exported for ManaBox. A double tap on “Import” no longer closes the result before you can read it.' },
+         { text: 'Sync: if something is too big for it, we now tell you once, directly; it stays saved on your device and isn’t retried at every start.' },
+         { text: '← at the top now first closes an open window instead of leaving the page.' },
++        { text: 'Message to us: your unfinished text now stays, even if you close the window or change page, until you send it.' },
+         { text: 'Price chart: the line no longer sticks out of the top of the chart and covers text.' },
+       ],
+     },

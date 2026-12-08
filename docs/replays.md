@@ -1,12 +1,14 @@
 # Replays: how the app is made, shown with real conversations
 
 `/replays` ("How it's made", "So entsteht die App") explains, for people who don't use the app, how it
-is built, as a short case study in the owner's words: the numbers (counts and times from the issue
-and pull request history, never anything from players' messages), who does what and who decides
+is built, as a short case study in the owner's words: the numbers (measured from the issue, pull
+request and test history by `scripts/loop-metrics.mjs` into `src/pages/made-metrics.json`, with
+intervals; never anything from players' messages: [metrics.md](metrics.md)), who does what and who decides
 what (from CLAUDE.md), the way from a message to live, the replays, each rule marked by whether code
 enforces it ("Code", "Partly code", "Instruction") with the biggest gap, what went wrong and what
 changed (from [decisions.md](decisions.md)), and the limits. That text is in `src/pages/made.ts`, in
-English and German: when a rule, a check or a number changes, change it there too.
+English and German: when a rule or a check changes, change it there too; the figures change by
+collecting again (metrics.md).
 It works without an account and without the repository being public: everything it shows is a static
 file. The demo edition links to it from the start page, the tour and the 💬 form ([demo.md](demo.md));
 the app itself doesn't link to it. A replay link doesn't open the welcome tour.

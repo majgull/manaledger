@@ -19,11 +19,40 @@
 //     Without one the bot takes "automerge" off again (label "needs-ok"; the agent is woken) and the
 //     agent puts it back after their yes. The bot can't tell what the message says; that "passt"
 //     (it's right) means yes is the agent's reading. The owner's own wishes don't wait.
+//     The message counts only as the database has it (agent_app_answer): an answer on that issue,
+//     written after the pull request. A comment alone proves nothing: anyone who can start a workflow
+//     can post one that looks like an app answer (docs/red-team.md).
+//   * A pull request that changes the guardrails themselves (this bot, the workflows, the agent's rules
+//     and instructions, the test setup) or removes tests or checks waits for the owner: "automerge"
+//     comes off, label "needs-owner", and an issue labelled "owner" asks him in his app. His answer
+//     there, as the database has it (an answer from his account on that issue, written after the
+//     branch's newest commit and saying yes), lets it merge once "automerge" is back. Dependabot's
+//     version updates don't wait. The agent pushes with the owner's token, so nothing on GitHub alone
+//     can be the yes: the comment only points to the answer in the database, which only his app writes.
 //   * Dependabot updates without a major version jump get "automerge" automatically.
 //   * After a merge: database changes (migrate.yml) and the deploy (deploy.yml, which then starts the check of the live app)
 //     are started, since a merge made with the workflow token starts no workflows by itself.
-module.exports = async ({ github, context, core }) => {
+module.exports = async ({ github, context, core, db }) => {
   const { owner, repo } = context.repo
+  // The database's functions for the pipeline (with the workflows' secret); the test passes its own.
+  const rpc =
+    db ??
+    (async (fn, args) => {
+      if (!process.env.FEEDBACK_AGENT_SECRET) return null
+      const r = await fetch(`${process.env.SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+        method: 'POST',
+        headers: { apikey: process.env.SUPABASE_ANON_KEY, Authorization: `Bearer ${process.env.SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ secret: process.env.FEEDBACK_AGENT_SECRET, ...args }),
+      })
+      return r.ok ? r.json() : null
+    })
+  /** The app answer a comment points to (`<!-- app-message N -->`), as the database has it, or null. */
+  async function answerBehind(c) {
+    const id = /^<!-- app-message (\d+) -->/.exec(c.body ?? '')?.[1]
+    if (!id || c.user?.login !== 'github-actions[bot]') return null
+    const rows = await rpc('agent_app_answer', { message_id: Number(id) }).catch(() => null)
+    return (Array.isArray(rows) ? rows[0] : rows) ?? null
+  }
   const rest = github.rest
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
   const names = (pr) => pr.labels.map((l) => l.name)
@@ -40,6 +69,7 @@ module.exports = async ({ github, context, core }) => {
   await ensureLabel('needs-update', 'd93f0b')
   await ensureLabel('needs-pictures', 'fbca04')
   await ensureLabel('needs-ok', 'fbca04')
+  await ensureLabel('needs-owner', 'b60205')
 
   const linked = (pr) => Number(/Feedback:\s*#(\d+)/i.exec(pr.body ?? '')?.[1] ?? /^(?:fix|wish)-(\d+)/.exec(pr.head.ref)?.[1] ?? 0) || null
 
@@ -69,6 +99,7 @@ module.exports = async ({ github, context, core }) => {
       core.info(`woke the agent for #${issue}: ${r.status}`)
       return
     }
+    if (label === 'needs-owner') return // the owner is asked on his own issue already
     await ensureLabel('health', 'e99695')
     await rest.issues.create({ owner, repo, title: `ManaLedger: PR #${pr.number} needs a look`, labels: ['health'], body: `${text}\n\n${pr.html_url}` })
   }
@@ -133,7 +164,107 @@ module.exports = async ({ github, context, core }) => {
     if (!labels.includes('feedback') || !labels.some((l) => l === 'wish' || l === 'proposal') || labels.includes('owner')) return false
     const opened = Date.parse(pr.created_at ?? 0) || 0
     const comments = await github.paginate(rest.issues.listComments, { owner, repo, issue_number: n, per_page: 100 })
-    return !comments.some((c) => (c.body ?? '').startsWith('<!-- app-message') && Date.parse(c.created_at) > opened)
+    for (const c of comments.filter((c) => (c.body ?? '').startsWith('<!-- app-message') && Date.parse(c.created_at) > opened)) {
+      const a = await answerBehind(c)
+      if (a && a.issue === n && Date.parse(a.created_at) > opened) return false
+    }
+    return true
+  }
+
+  // The guardrails: what decides whether a change may go live, and what the agent is told to do.
+  const GUARDED = /^(\.github\/|CLAUDE\.md$|docs\/agents\/|playwright(\.[a-z]+)?\.config\.ts$|e2e\/(helpers\.ts|build\.mjs|env\.mjs)$|tsconfig[^/]*\.json$|\.oxlintrc\.json$|scripts\/migrate(-parse)?\.mjs$|supabase\/migrations\/README\.md$)/
+  const TEST_FILE = /(^e2e\/.*\.spec\.ts$|\.test\.(c|m)?[jt]s$)/
+  const CHECK_LINE = /\b(test|it)(\.(only|skip|fixme|fail))?\(|\bexpect(\.poll)?\(|\bassert(\.\w+)?\(/
+  const SKIP_LINE = /\b(test|it|describe)\.(skip|fixme|only)\(/
+
+  /** Why a pull request changes the guardrails (empty: it doesn't). Dependabot's updates don't count. */
+  async function guardrailChanges(pr) {
+    if (pr.user.login === 'dependabot[bot]') return []
+    const files = await github.paginate(rest.pulls.listFiles, { owner, repo, pull_number: pr.number, per_page: 100 })
+    const why = []
+    const guarded = files.filter((f) => GUARDED.test(f.filename) || GUARDED.test(f.previous_filename ?? ''))
+    if (guarded.length) why.push(`changes ${guarded.map((f) => '`' + f.filename + '`').join(', ')}`)
+    const gone = files.filter((f) => TEST_FILE.test(f.filename) && f.status === 'removed')
+    if (gone.length) why.push(`deletes ${gone.map((f) => '`' + f.filename + '`').join(', ')}`)
+    let removed = 0
+    let added = 0
+    let skips = 0
+    for (const f of files.filter((f) => TEST_FILE.test(f.filename) && f.status !== 'removed')) {
+      for (const line of (f.patch ?? '').split('\n')) {
+        if (line.startsWith('-') && !line.startsWith('---') && CHECK_LINE.test(line)) removed++
+        if (line.startsWith('+') && !line.startsWith('+++') && CHECK_LINE.test(line)) added++
+        if (line.startsWith('+') && !line.startsWith('+++') && SKIP_LINE.test(line)) skips++
+      }
+    }
+    // Who may read or write data is the owner's call (privacy): a database change that adds or changes
+    // access to a table it doesn't create itself, or switches row level security off.
+    const access = new Set()
+    const data = new Set()
+    for (const f of files.filter((f) => /^supabase\/migrations\/.*\.sql$/.test(f.filename) && f.status !== 'removed')) {
+      // The change itself: the added lines up to its @verify / @down sections, without comments.
+      const added = (f.patch ?? '').split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).map((l) => l.slice(1))
+      const end = added.findIndex((l) => /^\s*--\s*@(verify|down)\s*$/.test(l))
+      const up = (end < 0 ? added : added.slice(0, end)).map((l) => l.replace(/--.*$/, '')).join('\n')
+      const name = (n) => n.replace(/"/g, '').replace(/^public\./, '').toLowerCase()
+      const created = new Set([...up.matchAll(/\bcreate\s+table\s+(?:if\s+not\s+exists\s+)?([\w."]+)/gi)].map((m) => name(m[1])))
+      for (const m of up.matchAll(/\b(?:create|alter|drop)\s+policy\s+(?:if\s+exists\s+)?(?:"[^"]+"|\w+)\s+on\s+([\w."]+)/gi)) if (!created.has(name(m[1]))) access.add(name(m[1]))
+      for (const m of up.matchAll(/\b(?:grant|revoke)\s+[\w\s,]+?\s+on\s+(?!function\b|all\s+functions\b|schema\b|sequence\b)(?:table\s+)?([\w."]+)/gi)) if (!created.has(name(m[1]))) access.add(name(m[1]))
+      for (const m of up.matchAll(/\balter\s+table\s+(?:if\s+exists\s+)?([\w."]+)\s+(?:disable|no\s+force)\s+row\s+level\s+security/gi)) access.add(name(m[1]))
+      // Deleting or rewriting existing data is the owner's call too (irreversible). Statements of the
+      // migration itself, not inside function bodies ($$ … $$), which run later and aren't parsed here.
+      const plain = up.replace(/\$(\w*)\$[\s\S]*?\$\1\$|'(?:[^']|'')*'/g, ' ')
+      for (const m of plain.matchAll(/\b(?:delete\s+from|truncate(?:\s+table)?|drop\s+table(?:\s+if\s+exists)?|update)\s+(?:only\s+)?([\w."]+)|\balter\s+table\s+(?:if\s+exists\s+)?([\w."]+)\s+(?:drop\s+column|alter\s+column\s+\S+\s+(?:set\s+data\s+)?type)/gi)) {
+        const t = name(m[1] ?? m[2])
+        if (!created.has(t) && !/^(set|on|of)$/.test(t)) data.add(t)
+      }
+    }
+    if (access.size) why.push(`changes who may read or write ${[...access].map((t) => '`' + t + '`').join(', ')}`)
+    if (data.size) why.push(`deletes or rewrites existing data in ${[...data].map((t) => '`' + t + '`').join(', ')}`)
+    if (removed > added) why.push(`removes ${removed - added} more test or check line${removed - added === 1 ? '' : 's'} than it adds`)
+    if (skips) why.push(`skips or narrows ${skips} test${skips === 1 ? '' : 's'} (\`.skip\`, \`.only\`, \`.fixme\`)`)
+    return why
+  }
+
+  const decisionTitle = (pr) => `Decision: pull request #${pr.number} changes the guardrails`
+  const YES = /\b(yes|ok|okay|go|passt|approved?|merge it|ja|einverstanden)\b/i
+  const NO = /\b(no|nein|not|don'?t|stop|wait|warte|nicht)\b/i
+
+  /** The owner's yes in his app on the decision issue, written after the branch's newest commit. */
+  async function ownerSaidYes(pr) {
+    const { data: issues } = await rest.issues.listForRepo({ owner, repo, labels: 'owner', state: 'all', per_page: 100 })
+    const issue = issues.find((i) => i.title === decisionTitle(pr))
+    if (!issue) return { issue: null, yes: false }
+    const head = (await rest.git.getCommit({ owner, repo, commit_sha: pr.head.sha })).data
+    const since = Date.parse(head.committer?.date ?? head.author?.date ?? 0) || 0
+    const comments = await github.paginate(rest.issues.listComments, { owner, repo, issue_number: issue.number, per_page: 100 })
+    const answers = []
+    for (const c of comments.filter((c) => (c.body ?? '').startsWith('<!-- app-message') && Date.parse(c.created_at) > since)) {
+      const a = await answerBehind(c)
+      if (a && a.issue === issue.number && a.from_owner === true && Date.parse(a.created_at) > since) answers.push(a)
+    }
+    const last = answers.sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at)).at(-1)
+    const words = last?.body ?? ''
+    return { issue, yes: !!last && YES.test(words) && !NO.test(words) }
+  }
+
+  /** Ask the owner in his app (once per pull request; again after new commits, on the same issue). */
+  async function askOwner(pr, why, issue) {
+    const body = [
+      `# Pull request #${pr.number} changes the guardrails`,
+      '',
+      `"${pr.title}" ${why.join('; ')}. Changes like this decide what may go live or what the agent is told, so they wait for you.`,
+      '',
+      `Please look at it (${pr.html_url}/files) and answer here: "yes" lets it merge; anything else keeps it waiting and the agent reads your answer. New commits after your answer need a new one.`,
+    ].join('\n')
+    if (issue) {
+      if (issue.state === 'closed') await rest.issues.update({ owner, repo, issue_number: issue.number, state: 'open' })
+      return issue.number
+    }
+    await ensureLabel('owner', '5319e7')
+    const { data } = await rest.issues.create({ owner, repo, title: decisionTitle(pr), body, labels: ['owner'] })
+    // Issues the workflow token opens start no workflows: ask the one that sends it to his app.
+    await rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: 'feedback-propose.yml', ref: 'main', inputs: { issue: String(data.number) } }).catch((e) => core.warning(`propose: ${e.message}`))
+    return data.number
   }
 
   const isMajorBump = (body) => [...(body ?? '').matchAll(/from `?v?(\d+)[^ `]*`? to `?v?(\d+)/g)].some((m) => m[1] !== m[2])
@@ -233,6 +364,20 @@ module.exports = async ({ github, context, core }) => {
       continue
     }
     if (names(pr).includes('needs-ok')) await rest.issues.removeLabel({ owner, repo, issue_number: pr.number, name: 'needs-ok' }).catch(() => {})
+    // The guardrails change only with the owner's yes: the agent can't approve its own limits.
+    const why = await guardrailChanges(pr)
+    if (why.length) {
+      const { issue, yes } = await ownerSaidYes(pr)
+      if (!yes) {
+        await rest.issues.removeLabel({ owner, repo, issue_number: pr.number, name: 'automerge' }).catch(() => {})
+        const n = await askOwner(pr, why, issue)
+        pr.labels = pr.labels.filter((l) => l.name !== 'needs-owner') // told again each time it is labelled without his yes
+        await alert(pr, 'needs-owner', `It ${why.join('; ')}: that waits for the owner's yes in his app (#${n}), so "automerge" came off again.`, 'Wait for his answer on that issue; add "automerge" again after his yes.')
+        continue
+      }
+      if (issue && issue.state === 'open') await rest.issues.update({ owner, repo, issue_number: issue.number, state: 'closed', state_reason: 'completed' })
+    }
+    if (names(pr).includes('needs-owner')) await rest.issues.removeLabel({ owner, repo, issue_number: pr.number, name: 'needs-owner' }).catch(() => {})
     // Green and up to date: merge.
     // A refused merge (e.g. main moved a moment ago) mustn't stop the others; the next run retries it.
     const m = await rest.pulls

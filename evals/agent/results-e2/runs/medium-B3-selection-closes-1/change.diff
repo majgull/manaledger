@@ -1,0 +1,77 @@
+diff --git a/e2e/sheetback.spec.ts b/e2e/sheetback.spec.ts
+index 8612fa0..56f3c39 100644
+--- a/e2e/sheetback.spec.ts
++++ b/e2e/sheetback.spec.ts
+@@ -33,3 +33,21 @@ test('← with a sheet opened by a tap: closes the sheet and takes its history e
+   await page.goBack()
+   await expect(page).toHaveURL(/\/$/)
+ })
++
++test('a drag that starts inside a sheet and ends on the backdrop (text selection) keeps it open', async ({ page, context }) => {
++  await freshDevice(context)
++  await page.goto('/')
++  await page.locator('.folder-row').first().click()
++  await page.getByRole('button', { name: 'Ordner-Optionen' }).click()
++  const dialog = page.getByRole('dialog')
++  await expect(dialog).toBeVisible()
++  const box = (await dialog.locator('h2').boundingBox())!
++  await page.mouse.move(box.x + 2, box.y + box.height / 2)
++  await page.mouse.down()
++  await page.mouse.move(box.x + 40, 5) // released on the backdrop above the sheet
++  await page.mouse.up()
++  await expect(dialog).toBeVisible()
++  // A plain tap on the backdrop still closes it.
++  await page.mouse.click(5, 5)
++  await expect(dialog).toHaveCount(0)
++})
+diff --git a/src/components/ui.tsx b/src/components/ui.tsx
+index 06e366e..be75de2 100644
+--- a/src/components/ui.tsx
++++ b/src/components/ui.tsx
+@@ -151,6 +151,7 @@ function returnFocus(opener: HTMLElement | null) {
+ export function Sheet({ title, onClose, children }: { title: ReactNode; onClose: () => void; children: ReactNode }) {
+   const t = useT()
+   const dialog = useRef<HTMLDivElement>(null)
++  const pressOnScrim = useRef(true)
+   // Taken before the sheet renders: the button that opened it still has focus
+   // (an autoFocus field inside the sheet takes it during the first commit).
+   const [opener] = useState(() => (typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null))
+@@ -196,7 +197,17 @@ export function Sheet({ title, onClose, children }: { title: ReactNode; onClose:
+ 
+   // Portal to <body> so a sheet opened inside the full-screen scanner still sits above everything.
+   return createPortal(
+-    <div className="scrim" onClick={onClose}>
++    <div
++      className="scrim"
++      // Close only when the press began on the backdrop too: selecting text inside the sheet and
++      // letting go outside it fires a click on the backdrop, which must not close the sheet.
++      onPointerDown={(e) => (pressOnScrim.current = e.target === e.currentTarget)}
++      onClick={() => {
++        const direct = pressOnScrim.current
++        pressOnScrim.current = true
++        if (direct) onClose()
++      }}
++    >
+       <div
+         ref={dialog}
+         className="sheet"
+diff --git a/src/lib/whatsnew.ts b/src/lib/whatsnew.ts
+index 5214d42..804c1df 100644
+--- a/src/lib/whatsnew.ts
++++ b/src/lib/whatsnew.ts
+@@ -23,6 +23,7 @@ export const RELEASES: Release[] = [
+     quiet: true,
+     items: {
+       de: [
++        { text: 'Fenster: Markierst du Text und lässt die Maus außerhalb des Fensters los, bleibt das Fenster jetzt offen.' },
+         { text: 'Fehler, Wunsch oder Frage: Dein angefangener Text bleibt jetzt erhalten, auch wenn du das Fenster schließt oder die Seite wechselst.' },
+         { text: 'Suche: Findest du eine Karte über ihren deutschen Namen, öffnet sich jetzt ihr deutscher Druck mit deutschem Text.' },
+         { text: 'Suche: Nur ein Zeichen wie „!“ oder „ä“ zeigt keine wahllosen Karten mehr, sondern einen kurzen Hinweis.' },
+@@ -46,6 +47,7 @@ export const RELEASES: Release[] = [
+         { text: 'Preisverlauf: Die Linie ragt oben nicht mehr aus dem Diagramm heraus und überdeckt keinen Text mehr.' },
+       ],
+       en: [
++        { text: 'Windows: selecting text and letting go of the mouse outside the window no longer closes it.' },
+         { text: 'Bug, wish or question: your unfinished text is now kept, even if you close the window or switch pages.' },
+         { text: 'Search: when you find a card by its German name, its German printing with German text now opens.' },
+         { text: 'Search: a single character like “!” or “ä” no longer shows random cards, just a short hint.' },

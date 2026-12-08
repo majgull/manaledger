@@ -150,6 +150,12 @@ add labels with `gh api -X POST repos/majgull/manaledger/issues/<pr>/labels -f "
      check closes the issue. The merge bot checks for that answer: without a message from them
      since the pull request was opened it takes "automerge" off again (label `needs-ok`, and you
      are woken). It can't read what they wrote: only add the label after a yes.
+     A pull request of yours that changes the guardrails (`.github/`, `CLAUDE.md`, `docs/agents/`,
+     the test setup, `tsconfig*.json`, `.oxlintrc.json`) or removes or skips tests, or a migration
+     that changes who may read a table or deletes or rewrites existing data, waits for the owner in
+     the same way (`needs-owner`,
+     his "Decision: pull request #n changes the guardrails" issue): add "automerge" again only after
+     his yes there, and never work around it (for example by splitting the change).
      **A preview must be testable at once** (feedback #235): the link goes straight to the page where
      the feature lives (e.g. `/deck/<id>`, not the start page), and the preview comes with example data
      so there is something to try, without the user preparing anything. Seed demo data on the preview
@@ -247,7 +253,11 @@ add labels with `gh api -X POST repos/majgull/manaledger/issues/<pr>/labels -f "
    minutes, a workflow disabled), open a health issue unless one is open already, and say so in your
    report. An open issue "Alert: the feedback agent isn't answering" (labels `owner`, `health`) is
    the health check telling the owner that people waited 12 hours: answer them; the alert closes by
-   itself once nobody waits. Don't reply on it.
+   itself once nobody waits. Don't reply on it. An open issue "Alert: main changed outside the merge
+   bot" (labels `owner`, `health`) is the deploy telling the owner that main was merged into or
+   pushed to by someone other than the merge bot: it is his alone. Never start a deploy with
+   `force`, never merge a pull request yourself, don't reply on it; say in your report that it is
+   open, since nothing that changes the app goes live until he has looked.
 10. Finish with a short report in English: which issues, what you replied, what was fixed or put on a
    preview (pull request, link), what was left for the owner and why.
 

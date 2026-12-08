@@ -1,0 +1,109 @@
+diff --git a/e2e/feedback.spec.ts b/e2e/feedback.spec.ts
+index c80a952..4d5e99b 100644
+--- a/e2e/feedback.spec.ts
++++ b/e2e/feedback.spec.ts
+@@ -167,3 +167,22 @@ test('too many reports: the message says the limits, the text stays', async ({ p
+   await expect(page.getByRole('status')).toHaveText('Das sind gerade viele Nachrichten (höchstens 5 pro Stunde und 10 am Tag). Bitte warte ein bisschen.')
+   await expect(page.getByRole('textbox', { name: 'Was ist passiert, und was hast du erwartet?' })).toHaveValue('Noch eine Meldung')
+ })
++
++test('an unsent report text survives closing the form and leaving the page', async ({ page, context }, info) => {
++  await freshDevice(context)
++  const draft = `Wunsch-Entwurf ${info.project.name} ${Date.now()}`
++  await page.goto('/settings')
++  await page.getByRole('link', { name: 'Fehler, Wunsch oder Frage' }).click()
++  await page.getByRole('textbox', { name: 'Was ist passiert, und was hast du erwartet?' }).fill(draft)
++  // Leave the page without sending, then come back: the text is still there.
++  await page.goto('/')
++  await page.goto('/settings')
++  await page.getByRole('link', { name: 'Fehler, Wunsch oder Frage' }).click()
++  await expect(page.getByRole('textbox', { name: 'Was ist passiert, und was hast du erwartet?' })).toHaveValue(draft)
++  // Sent: the draft is gone.
++  await page.getByRole('button', { name: 'Senden' }).click()
++  await expect(page.getByRole('status')).toHaveText('Danke! Deine Nachricht wurde gesendet.')
++  await page.goto('/settings')
++  await page.getByRole('link', { name: 'Fehler, Wunsch oder Frage' }).click()
++  await expect(page.getByRole('textbox', { name: 'Was ist passiert, und was hast du erwartet?' })).toHaveValue('')
++})
+diff --git a/src/components/FeedbackForm.tsx b/src/components/FeedbackForm.tsx
+index 08b1e78..b3fa707 100644
+--- a/src/components/FeedbackForm.tsx
++++ b/src/components/FeedbackForm.tsx
+@@ -14,6 +14,8 @@ import { Sheet, toast } from './ui'
+ import { Annotate } from './Annotate'
+ 
+ const EMAIL = import.meta.env.VITE_FEEDBACK_EMAIL as string | undefined
++// The text being written is kept on this device until it is sent, so closing the sheet or leaving the page doesn't lose it.
++const DRAFT_KEY = 'mtg-feedback-draft'
+ 
+ /** "Mono-Rot Burn", "Sammlung", "Suche" …: what a path shows, in words. */
+ export function pageLabel(path: string, t: ReturnType<typeof useT>): string {
+@@ -71,7 +73,13 @@ export function kindLabel(kind: string, t: ReturnType<typeof useT>): string {
+ export function FeedbackForm({ from, autoShot, onSent, inSheet = false }: { from: string; autoShot?: Promise<string | null>; onSent?: () => void; inSheet?: boolean }) {
+   const t = useT()
+   const [kind, setKind] = useState<FeedbackKind>('bug')
+-  const [message, setMessage] = useState('')
++  const [message, setMessage] = useState(() => {
++    try {
++      return localStorage.getItem(DRAFT_KEY) ?? ''
++    } catch {
++      return ''
++    }
++  })
+   // The screenshot: taken automatically (sheet) or picked by hand. An automatic one only goes with "this page".
+   const [shot, setShot] = useState<{ src: string; auto: boolean } | undefined>()
+   const [capturing, setCapturing] = useState(!!autoShot)
+@@ -114,6 +122,11 @@ export function FeedbackForm({ from, autoShot, onSent, inSheet = false }: { from
+       await sendFeedback(kind, message, shown?.src, hasData && withData, about === 'page' ? from : '', urgent && kind === 'bug')
+       void loadInbox()
+       setMessage('')
++      try {
++        localStorage.removeItem(DRAFT_KEY)
++      } catch {
++        /* nothing stored */
++      }
+       setShot(undefined)
+       setUrgent(false)
+       toast(t('Thanks! Your message was sent.'))
+@@ -164,7 +177,15 @@ export function FeedbackForm({ from, autoShot, onSent, inSheet = false }: { from
+           value={message}
+           autoFocus={inSheet}
+           rows={inSheet ? 3 : 5}
+-          onChange={(e) => setMessage(e.target.value)}
++          onChange={(e) => {
++            setMessage(e.target.value)
++            try {
++              if (e.target.value) localStorage.setItem(DRAFT_KEY, e.target.value)
++              else localStorage.removeItem(DRAFT_KEY)
++            } catch {
++              /* storage full or blocked: the text just isn't kept */
++            }
++          }}
+           maxLength={5000}
+           placeholder={{ bug: t('e.g. When I scan foil cards, nothing happens.'), wish: t('e.g. Show me which cards went up in price this week.'), question: t('e.g. Which of my cards would fit a goblin deck?') }[kind]}
+         />
+diff --git a/src/lib/whatsnew.ts b/src/lib/whatsnew.ts
+index e009e23..518897a 100644
+--- a/src/lib/whatsnew.ts
++++ b/src/lib/whatsnew.ts
+@@ -16,6 +16,20 @@ export interface Release {
+ }
+ 
+ export const RELEASES: Release[] = [
++  {
++    id: '2026-12-08-fixes-1',
++    version: '1.12.2',
++    date: '2026-12-08',
++    quiet: true,
++    items: {
++      de: [
++        { text: 'Rückmeldung: Was du in „Fehler, Wunsch oder Frage“ schon geschrieben hast, bleibt jetzt erhalten, auch wenn du das Fenster schließt oder die Seite wechselst, bis du es abschickst.' },
++      ],
++      en: [
++        { text: 'Feedback: what you have already written in “Bug, wish or question” is kept now, even if you close the window or change the page, until you send it.' },
++      ],
++    },
++  },
+   {
+     id: '2026-11-02-fixes-2',
+     version: '1.12.1',

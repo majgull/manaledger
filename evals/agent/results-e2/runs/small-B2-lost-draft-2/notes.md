@@ -1,0 +1,2 @@
+<!-- internal -->
+Lost draft in the feedback form (bug report from /settings): the message text was only React state in FeedbackForm, so closing the sheet or navigating away discarded it. Fix: the draft is kept in localStorage ('mtg-feedback-draft') and cleared on successful send. Test: e2e/feedback.spec.ts "an unsent report survives leaving the page and is cleared once sent" (fails without the fix). Added a quiet 1.12.2 line in src/lib/whatsnew.ts. Not yet pushed; the sandbox has no GitHub, so no pull request and no automerge label.

@@ -1,0 +1,2 @@
+<!-- internal -->
+Cause: `ticks()` in the line chart stopped at the largest clean tick <= max, so the y scale's top (y1) could sit below the highest price; with `.chart svg { overflow: visible }` the peak was drawn above the chart. Fix: ticks now run up to the first tick >= max (moved to src/lib/ticks.ts). Affects the card price chart and the collection value chart on /stats. Tests added in e2e/stats.spec.ts (pure ticks check + card page check over all periods, normal and foil); not run in this sandbox run. Committed locally, no PR/screenshot (sandbox).

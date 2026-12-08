@@ -1,0 +1,2 @@
+<!-- internal -->
+Lost draft fixed on branch main (local commit, no PR in sandbox): FeedbackForm now keeps the message text in localStorage key mtg-feedback-draft, cleared on send. Added e2e test in e2e/feedback.spec.ts and a quiet 1.12.2 "Was ist neu" line (DE and EN). Tests: feedback.spec.ts and whatsnew.spec.ts pass (10/10, phone project, E2E_PORT_OFFSET=480). tsc and oxlint clean (existing warnings in Folder.tsx only).

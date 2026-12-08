@@ -66,6 +66,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npx tsc -b && npx oxlint src
       - run: node .github/scripts/automerge.test.cjs
+      - run: node .github/scripts/main-guard.test.cjs
       - run: node .github/scripts/feedback-lang.test.cjs
       - run: node scripts/feedback-data.test.mjs
       - run: node scripts/question.test.mjs

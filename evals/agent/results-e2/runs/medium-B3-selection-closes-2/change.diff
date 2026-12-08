@@ -1,0 +1,78 @@
+diff --git a/e2e/sheetback.spec.ts b/e2e/sheetback.spec.ts
+index 8612fa0..efd6688 100644
+--- a/e2e/sheetback.spec.ts
++++ b/e2e/sheetback.spec.ts
+@@ -33,3 +33,22 @@ test('← with a sheet opened by a tap: closes the sheet and takes its history e
+   await page.goBack()
+   await expect(page).toHaveURL(/\/$/)
+ })
++
++test('a press that starts inside a sheet and ends on the backdrop does not close it', async ({ page, context }) => {
++  await freshDevice(context)
++  await page.goto('/')
++  await page.locator('.folder-row').first().click()
++  await page.getByRole('button', { name: 'Ordner-Optionen' }).click()
++  const sheet = page.getByRole('dialog')
++  await expect(sheet).toBeVisible()
++  // Selecting text: press inside the sheet, release on the backdrop (the click lands on their common parent).
++  const box = (await sheet.locator('h2').boundingBox())!
++  await page.mouse.move(box.x + 5, box.y + 5)
++  await page.mouse.down()
++  await page.mouse.move(box.x + 5, 5)
++  await page.mouse.up()
++  await expect(sheet).toBeVisible()
++  // A plain tap on the backdrop still closes it.
++  await page.mouse.click(5, 5)
++  await expect(sheet).toHaveCount(0)
++})
+diff --git a/src/components/ui.tsx b/src/components/ui.tsx
+index 06e366e..871956b 100644
+--- a/src/components/ui.tsx
++++ b/src/components/ui.tsx
+@@ -151,6 +151,7 @@ function returnFocus(opener: HTMLElement | null) {
+ export function Sheet({ title, onClose, children }: { title: ReactNode; onClose: () => void; children: ReactNode }) {
+   const t = useT()
+   const dialog = useRef<HTMLDivElement>(null)
++  const pressOnScrim = useRef(true)
+   // Taken before the sheet renders: the button that opened it still has focus
+   // (an autoFocus field inside the sheet takes it during the first commit).
+   const [opener] = useState(() => (typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null))
+@@ -196,7 +197,17 @@ export function Sheet({ title, onClose, children }: { title: ReactNode; onClose:
+ 
+   // Portal to <body> so a sheet opened inside the full-screen scanner still sits above everything.
+   return createPortal(
+-    <div className="scrim" onClick={onClose}>
++    <div
++      className="scrim"
++      // Close only when the press started on the backdrop too: a text selection that begins in the
++      // sheet and ends outside it also produces a click on the backdrop.
++      onPointerDown={(e) => (pressOnScrim.current = e.target === e.currentTarget)}
++      onClick={(e) => {
++        const direct = pressOnScrim.current
++        pressOnScrim.current = true
++        if (direct && e.target === e.currentTarget) onClose()
++      }}
++    >
+       <div
+         ref={dialog}
+         className="sheet"
+diff --git a/src/lib/whatsnew.ts b/src/lib/whatsnew.ts
+index 5214d42..79950db 100644
+--- a/src/lib/whatsnew.ts
++++ b/src/lib/whatsnew.ts
+@@ -44,6 +44,7 @@ export const RELEASES: Release[] = [
+         { text: 'Synchronisieren: Ist etwas zu groß dafür, sagen wir dir das jetzt einmal direkt; es bleibt auf deinem Gerät gespeichert und wird nicht bei jedem Start erneut versucht.' },
+         { text: 'Mit ← oben schließt du jetzt zuerst ein offenes Fenster, statt die Seite zu verlassen.' },
+         { text: 'Preisverlauf: Die Linie ragt oben nicht mehr aus dem Diagramm heraus und überdeckt keinen Text mehr.' },
++        { text: 'Fenster: Markierst du Text und lässt die Maus außerhalb des Fensters los, geht es nicht mehr zu.' },
+       ],
+       en: [
+         { text: 'Bug, wish or question: your unfinished text is now kept, even if you close the window or switch pages.' },
+@@ -67,6 +68,7 @@ export const RELEASES: Release[] = [
+         { text: 'Sync: if something is too big for it, we now tell you once, directly; it stays saved on your device and isn’t retried at every start.' },
+         { text: '← at the top now first closes an open window instead of leaving the page.' },
+         { text: 'Price chart: the line no longer sticks out of the top of the chart and covers text.' },
++        { text: 'Windows: selecting text and releasing the mouse outside the window no longer closes it.' },
+       ],
+     },
+   },

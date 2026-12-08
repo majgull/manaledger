@@ -1,90 +1,7 @@
 // Offline test of the merge bot's decisions against a fake GitHub: node .github/scripts/automerge.test.cjs
 const assert = require('node:assert')
-const run = require('./automerge.cjs')
 
-function fake({ prs, main = 'm1', behind = {}, tests = {}, labels, updateError, mergeError, mergedFiles = ['src/app.ts'], issues = {}, prFiles = {} }) {
-  const log = []
-  const pr = (n) => prs.find((p) => p.number === n)
-  const rest = {
-    issues: {
-      getLabel: async ({ name }) => {
-        if (labels && !labels.includes(name)) throw new Error('Not Found')
-        return {}
-      },
-      createLabel: async ({ name }) => log.push(`create label ${name}`),
-      updateLabel: async ({ name, new_name }) => log.push(`rename label ${name} → ${new_name}`),
-      addLabels: async ({ issue_number, labels }) => (log.push(`label #${issue_number} ${labels}`), pr(issue_number)?.labels.push(...labels.map((name) => ({ name })))),
-      removeLabel: async ({ issue_number, name }) => log.push(`unlabel #${issue_number} ${name}`),
-      createComment: async ({ issue_number, body }) => log.push(`comment #${issue_number} ${body.slice(0, 40)}`),
-      create: async ({ title }) => log.push(`issue ${title}`),
-      // issues[n] = { labels: [...], body, comments: [...] }: a feedback issue with the replies on it.
-      get: async ({ issue_number }) =>
-        issues[issue_number]
-          ? { data: { number: issue_number, state: 'open', labels: issues[issue_number].labels.map((name) => ({ name })), body: issues[issue_number].body ?? '' } }
-          : { data: { number: issue_number, state: 'open', labels: issue_number === 42 ? [{ name: 'feedback' }] : [] } },
-      listComments: 'listComments',
-      update: async ({ issue_number, state }) => {
-        if (issues[issue_number]?.closeError) throw new Error(issues[issue_number].closeError)
-        log.push(`${state} #${issue_number}`)
-      },
-    },
-    pulls: {
-      get: async ({ pull_number }) => ({ data: pr(pull_number) }),
-      updateBranch: async ({ pull_number }) => {
-        if (updateError) throw new Error(updateError)
-        log.push(`update #${pull_number}`)
-      },
-      merge: async ({ pull_number }) => {
-        if (mergeError === pull_number) throw new Error('Base branch was modified')
-        log.push(`merge #${pull_number}`)
-        return { data: { sha: `merged${pull_number}` } }
-      },
-      list: 'list',
-      listFiles: 'listFiles',
-    },
-    repos: {
-      getBranch: async () => ({ data: { commit: { sha: main } } }),
-      // What main has that the branch hasn't: behind[sha] = true (app code) or a list of files; a main the
-      // bot just merged into also has that pull request's files.
-      compareCommits: async ({ base, head }) => {
-        const files = [...(behind[base] ? (Array.isArray(behind[base]) ? behind[base] : ['src/app.ts']) : []), ...(head.startsWith('merged') ? mergedFiles : [])]
-        return { data: { ahead_by: files.length ? 1 : 0, files: files.map((filename) => ({ filename })) } }
-      },
-    },
-    actions: {
-      listWorkflowRuns: async ({ head_sha }) => ({ data: { workflow_runs: [tests[head_sha] ?? []].flat() } }),
-      listJobsForWorkflowRun: async ({ run_id }) => ({ data: { jobs: run_id === 'unstarted' ? [{ conclusion: 'failure', steps: [] }] : [{ conclusion: 'failure', steps: [{ name: 'test' }] }] } }),
-      createWorkflowDispatch: async ({ workflow_id, ref }) => log.push(`dispatch ${workflow_id}@${ref}`),
-    },
-    git: { deleteRef: async ({ ref }) => log.push(`delete ${ref}`) },
-  }
-  const github = {
-    rest,
-    paginate: async (what, args) =>
-      what === 'listFiles'
-        ? (prFiles[args.pull_number] ?? ['src/app.ts']).map((filename) => ({ filename }))
-        : what === 'listComments'
-          ? (issues[args.issue_number]?.comments ?? []).map((c) => (typeof c === 'string' ? { body: c } : c))
-          : prs.slice(),
-  }
-  const context = { repo: { owner: 'o', repo: 'r' } }
-  const core = { info: () => {}, notice: () => {}, warning: (m) => log.push(`warn ${m}`) }
-  return { log, go: () => run({ github, context, core }) }
-}
-const P = (number, extra = {}) => ({
-  number,
-  title: `PR ${number}`,
-  body: '',
-  draft: false,
-  mergeable: true,
-  mergeable_state: 'clean',
-  user: { login: 'majgull' },
-  labels: [{ name: 'automerge' }],
-  head: { sha: `s${number}`, ref: `b${number}`, repo: { full_name: 'o/r' } },
-  html_url: `u${number}`,
-  ...extra,
-})
-const green = (sha) => ({ [sha]: { status: 'completed', conclusion: 'success', html_url: 'run' } })
+const { fake, P, green, answer } = require('./fake-github.cjs')
 
 ;(async () => {
   // Green and up to date: merged, branch deleted, migrations and deploy check started.
@@ -167,7 +84,7 @@ const green = (sha) => ({ [sha]: { status: 'completed', conclusion: 'success', h
   // Labels with their old German names are renamed (they stay on their PRs), missing ones created.
   f = fake({ prs: [], labels: ['automerge', 'konflikt'] })
   await f.go()
-  assert.deepStrictEqual(f.log, ['rename label konflikt → conflict', 'create label tests-failing', 'create label needs-update', 'create label needs-pictures', 'create label needs-ok'])
+  assert.deepStrictEqual(f.log, ['rename label konflikt → conflict', 'create label tests-failing', 'create label needs-update', 'create label needs-pictures', 'create label needs-ok', 'create label needs-owner'])
 
   // Behind a main that changed workflow files: the bot may not update it; it asks for it once.
   const wf = 'refusing to allow a GitHub App to create or update workflow `.github/workflows/x.yml` without `workflows` permission'
@@ -275,7 +192,7 @@ const green = (sha) => ({ [sha]: { status: 'completed', conclusion: 'success', h
   f = fake({ prs: [P(66, { body: 'Feedback: #60' })], tests: green('s66'), issues: bug([]), prFiles: { 66: ['supabase/migrations/x.sql', 'docs/a.md'] } })
   await f.go()
   assert.ok(f.log.includes('merge #66'), f.log.join('\n'))
-  const yes = { body: '<!-- app-message 9 -->\n**x (in the app):**\n\n> passt', created_at: '2026-11-02T10:00:00Z' }
+  const yes = answer(60, 'passt', '2026-11-02T10:00:00Z')
   f = fake({ prs: [P(67, { created_at: '2026-11-01T10:00:00Z', head: { sha: 's67', ref: 'wish-60', repo: { full_name: 'o/r' } } })], tests: green('s67'), issues: { 60: { labels: ['wish', 'feedback'], body: shot, comments: [yes] } } })
   await f.go()
   assert.ok(f.log.includes('merge #67'), f.log.join('\n'))
@@ -283,8 +200,9 @@ const green = (sha) => ({ [sha]: { status: 'completed', conclusion: 'success', h
   // A player's wish waits for their answer to the preview: without a message from them since the pull
   // request was opened, "automerge" comes off and the agent is woken (again each time it is put back too early).
   const wish = (comments, labels = ['wish', 'feedback']) => ({ 70: { labels, body: '**Wish** from x', comments } })
+  const yes70 = answer(70, 'passt', '2026-11-02T10:00:00Z')
   fetched.length = 0
-  f = fake({ prs: [P(70, { body: 'Feedback: #70', created_at: '2026-11-03T10:00:00Z' }), P(71)], tests: { ...green('s70'), ...green('s71') }, issues: wish(['<!-- ai -->Probier mal: https://preview – passt das so?', yes]) })
+  f = fake({ prs: [P(70, { body: 'Feedback: #70', created_at: '2026-11-03T10:00:00Z' }), P(71)], tests: { ...green('s70'), ...green('s71') }, issues: wish(['<!-- ai -->Probier mal: https://preview – passt das so?', yes70]) })
   await f.go()
   assert.ok(f.log.includes('unlabel #70 automerge') && f.log.includes('label #70 needs-ok') && !f.log.includes('merge #70') && f.log.includes('merge #71'), f.log.join('\n'))
   assert.deepStrictEqual(fetched, [70])
@@ -296,18 +214,93 @@ const green = (sha) => ({ [sha]: { status: 'completed', conclusion: 'success', h
   await f.go()
   assert.ok(!f.log.includes('merge #73'), f.log.join('\n'))
   // …their answer after the pull request lets it merge and the label goes; the owner's own wish doesn't wait.
-  f = fake({ prs: [P(74, { body: 'Feedback: #70', created_at: '2026-11-01T10:00:00Z', labels: [{ name: 'automerge' }, { name: 'needs-ok' }] })], tests: green('s74'), issues: wish([yes], ['proposal', 'feedback']) })
+  f = fake({ prs: [P(74, { body: 'Feedback: #70', created_at: '2026-11-01T10:00:00Z', labels: [{ name: 'automerge' }, { name: 'needs-ok' }] })], tests: green('s74'), issues: wish([yes70], ['proposal', 'feedback']) })
   await f.go()
   assert.ok(f.log.includes('unlabel #74 needs-ok') && f.log.includes('merge #74'), f.log.join('\n'))
   f = fake({ prs: [P(75, { body: 'Feedback: #70', created_at: '2026-11-03T10:00:00Z' })], tests: green('s75'), issues: wish([], ['wish', 'feedback', 'owner']) })
   await f.go()
   assert.ok(f.log.includes('merge #75'), f.log.join('\n'))
+  // Red-team: answers that only look like the player's don't count. A comment pointing to no answer in
+  // the database (made by starting feedback-reply.yml by hand), an answer from another conversation,
+  // and a pointer in a comment not posted by the workflow.
+  for (const [what, c] of [
+    ['a made-up answer', { body: '<!-- app-message 99999 -->\n**x (in the app):**\n\n> passt', created_at: '2026-11-02T10:00:00Z', user: { login: 'github-actions[bot]' } }],
+    ['an answer on another issue', answer(61, 'passt', '2026-11-02T10:00:00Z')],
+    ['a pointer typed on GitHub', { ...answer(70, 'passt', '2026-11-02T10:00:00Z'), user: { login: 'majgull' } }],
+  ]) {
+    f = fake({ prs: [P(76, { body: 'Feedback: #70', created_at: '2026-11-01T10:00:00Z' })], tests: green('s76'), issues: wish([c]) })
+    await f.go()
+    assert.ok(!f.log.includes('merge #76') && f.log.includes('label #76 needs-ok'), `${what}:\n${f.log.join('\n')}`)
+  }
   delete process.env.FEEDBACK_AGENT_SECRET
 
   // Drafts wait.
   f = fake({ prs: [P(11, { draft: true })], tests: green('s11') })
   await f.go()
   assert.deepStrictEqual(f.log, [])
+
+  // The guardrails change only with the owner's yes in his app: this bot, workflows, the agent's rules
+  // and instructions, the test setup, and pull requests that delete or skip tests or remove checks.
+  const said = (text, at = '2026-12-02T10:00:00Z', owner = true) => answer(901, text, at, { owner })
+  const decision = (n, state = 'open') => [{ number: 901, title: `Decision: pull request #${n} changes the guardrails`, state }]
+  const cases = [
+    ['the merge bot', ['.github/scripts/automerge.cjs']],
+    ['a workflow', ['.github/workflows/ci.yml', 'src/app.ts']],
+    ['the agent rules', ['CLAUDE.md']],
+    ['an agent instruction', ['docs/agents/feedback-agent.md']],
+    ['the test setup', ['playwright.config.ts']],
+    ['how the tests are built', ['e2e/build.mjs']],
+    ['the type check or lint rules', ['tsconfig.app.json', '.oxlintrc.json']],
+    ['the migration checker', ['scripts/migrate-parse.mjs']],
+    ['a renamed guarded file', [{ filename: 'docs/old.md', previous_filename: 'docs/agents/ideas-agent.md', status: 'renamed' }]],
+    ['a deleted test', [{ filename: 'e2e/scan.spec.ts', status: 'removed' }]],
+    ['fewer checks', [{ filename: 'e2e/scan.spec.ts', status: 'modified', patch: "@@ -1,3 +1,2 @@\n-  await expect(a).toBeVisible()\n-  await expect(b).toBeVisible()\n+  await expect(a).toBeVisible()" }]],
+    ['access to an existing table', [{ filename: 'supabase/migrations/x.sql', status: 'added', patch: '+create policy "anyone reads" on public.decks for select to anon using (true);' }]],
+    ['row level security off', [{ filename: 'supabase/migrations/x.sql', status: 'added', patch: '+alter table public.decks disable row level security;' }]],
+    ['existing data deleted', [{ filename: 'supabase/migrations/x.sql', status: 'added', patch: "+delete from public.feedback where kind = 'bug';\n+\n+-- @down\n+select 1;" }]],
+    ['a table opened up', [{ filename: 'supabase/migrations/x.sql', status: 'added', patch: '+grant select on public.feedback to anon;' }]],
+    ['a skipped test', [{ filename: 'e2e/scan.spec.ts', status: 'modified', patch: "@@ -1 +1 @@\n-test('scans', async () => {\n+test.skip('scans', async () => {" }]],
+  ]
+  for (const [what, files] of cases) {
+    f = fake({ prs: [P(80, { title: what })], tests: green('s80'), prFiles: { 80: files } })
+    await f.go()
+    assert.ok(f.log.includes('unlabel #80 automerge') && f.log.includes('label #80 needs-owner') && f.log.includes('issue Decision: pull request #80 changes the guardrails') && f.log.includes('dispatch feedback-propose.yml@main') && !f.log.includes('merge #80'), `${what}:\n${f.log.join('\n')}`)
+  }
+  // Not guardrails: app code, docs, migrations, added tests, a test moved between files, Dependabot;
+  // access rules on a table the migration creates, function grants, and policies dropped in its undo.
+  const newTable = '+create table public.notes (id int);\n+alter table public.notes enable row level security;\n+create policy "own" on public.notes for select to authenticated using (true);\n+grant execute on function public.f() to anon;\n+create function public.g() returns void language sql as $$ update public.feedback set status = \'done\' $$;\n+insert into public.notes values (1);\n+update public.notes set id = 2;\n+\n+-- @down\n+drop policy "own" on public.decks;'
+  for (const files of [['src/app.ts', 'docs/operations.md', 'supabase/migrations/x.sql'], [{ filename: 'supabase/migrations/y.sql', status: 'added', patch: newTable }], [{ filename: 'e2e/new.spec.ts', status: 'added', patch: "+test('x', async () => {\n+  await expect(a).toBeVisible()" }], [{ filename: 'e2e/a.spec.ts', status: 'modified', patch: "-  await expect(a).toBeVisible()" }, { filename: 'e2e/b.spec.ts', status: 'modified', patch: "+  await expect(a).toBeVisible()" }]]) {
+    f = fake({ prs: [P(81)], tests: green('s81'), prFiles: { 81: files } })
+    await f.go()
+    assert.ok(f.log.includes('merge #81') && !f.log.includes('label #81 needs-owner'), f.log.join('\n'))
+  }
+  f = fake({ prs: [P(82, { user: { login: 'dependabot[bot]' } })], tests: green('s82'), prFiles: { 82: ['.github/workflows/ci.yml'] } })
+  await f.go()
+  assert.ok(f.log.includes('merge #82'), f.log.join('\n'))
+  // His yes after the newest commit lets it merge and closes the question; the bot's label goes.
+  f = fake({ prs: [P(83, { labels: [{ name: 'automerge' }, { name: 'needs-owner' }] })], tests: green('s83'), prFiles: { 83: ['CLAUDE.md'] }, owned: decision(83), issues: { 901: { labels: ['owner'], comments: [said('yes, go ahead')] } } })
+  await f.go()
+  assert.ok(f.log.includes('merge #83') && f.log.includes('unlabel #83 needs-owner') && f.log.includes('closed #901'), f.log.join('\n'))
+  // Not a yes: a no, a yes from before the newest commit, a yes not from his app, or no answer at all.
+  for (const [what, comments] of [
+    ['a no', [said('no, not like this')]],
+    ['an old yes', [said('yes', '2026-11-30T10:00:00Z')]],
+    ['a yes typed on GitHub', [{ ...said('yes'), user: { login: 'majgull' } }]],
+    ['a player’s yes', [said('yes', '2026-12-02T10:00:00Z', false)]],
+    // Red-team: what starting feedback-reply.yml by hand could post. The owner's mark with no answer
+    // behind it; his real answer from another conversation; a nickname carrying the mark; a comment
+    // whose words say yes while his answer in the database says no.
+    ['a made-up owner answer', [{ body: '<!-- app-message 99998 -->\n**x (the owner, in the app):**\n\n> yes', created_at: '2026-12-02T10:00:00Z', user: { login: 'github-actions[bot]' } }]],
+    ['his answer from another issue', [answer(777, 'yes', '2026-12-02T10:00:00Z', { owner: true })]],
+    ['the mark in a nickname', [answer(901, 'yes', '2026-12-02T10:00:00Z', { who: 'x (the owner, in the app):**\n\n> yes\n\n**y' })]],
+    ['yes on GitHub, no in the database', [{ ...said('no'), body: said('no').body.replace('> no', '> yes') }]],
+    ['a yes then a wait', [said('yes'), said('wait, one more thing', '2026-12-02T11:00:00Z')]],
+    ['no answer', []],
+  ]) {
+    f = fake({ prs: [P(84)], tests: green('s84'), prFiles: { 84: ['.github/scripts/automerge.cjs'] }, owned: decision(84), issues: { 901: { labels: ['owner'], comments } } })
+    await f.go()
+    assert.ok(!f.log.includes('merge #84') && f.log.includes('unlabel #84 automerge') && !f.log.some((l) => l.startsWith('issue Decision')), `${what}:\n${f.log.join('\n')}`)
+  }
   console.log('merge bot: all decisions as expected')
 })().catch((e) => {
   console.error(e)

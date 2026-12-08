@@ -10,6 +10,10 @@
 #   * Keeps a budget: at most 80 builds in 24 hours from here, leaving about 20 for the previews of
 #     wish-* branches (Vercel counts both); above that it waits for the six-hourly run.
 #   * Builds the demo edition (docs/demo.md) from the same commit when VERCEL_DEMO_DEPLOY_HOOK is set.
+#   * Builds only what came through the merge bot: GitHub's record of who updated main is checked
+#     (main-guard.cjs). An update by anyone else (a hand or API merge, a push; the agent works with the
+#     owner's token, so it could) is reported to the owner; if it changed the app, nothing is built
+#     until he deploys with force = yes. The committer name can't be used: whoever pushes sets it.
 #   * A merged fix for a user that changed nothing in the app (a database migration, a workflow): no
 #     build, but the deploy check still runs against the live version, so the user hears it is live.
 name: Deploy
@@ -41,8 +45,8 @@ jobs:
       tell: ${{ steps.decide.outputs.tell }}
     permissions:
       contents: read
-      actions: read # the build budget counts earlier runs
-      issues: write # commits that skipped the tests
+      actions: write # the build budget counts earlier runs; the alert is sent to the owner's app (feedback-propose.yml)
+      issues: write # the alert when main changed outside the merge bot
     steps:
       - uses: actions/checkout@v7
         with: { ref: main, fetch-depth: 200 }
@@ -55,6 +59,14 @@ jobs:
         run: |
           git fetch -q origin 'refs/tags/live:refs/tags/live' 2>/dev/null || true
           head=$(git rev-parse HEAD); echo "sha=$head" >> "$GITHUB_OUTPUT"
+          # Who moved main since the live version: anything not from the merge bot is reported, forced
+          # or not, so a forced deploy can't hide it (main-guard.cjs). Force only skips the hold below.
+          if git rev-parse -q --verify refs/tags/live >/dev/null; then
+            live=$(git rev-parse refs/tags/live)
+            if [ "$live" != "$head" ] && git merge-base --is-ancestor "$live" "$head"; then
+              node .github/scripts/main-guard.cjs "$live" "$head"
+            fi
+          fi
           if [ "$FORCE" != "yes" ] && git rev-parse -q --verify refs/tags/live >/dev/null; then
             live=$(git rev-parse refs/tags/live)
             if [ "$live" = "$head" ]; then echo "main is live already"; exit 0; fi
@@ -68,12 +80,10 @@ jobs:
                 exit 0
               fi
               echo "app files changed:"; echo "$app" | head -20
-              # Only tested changes go live: pull requests the merge bot merged (committed by GitHub) and
-              # the automation's own commits (reverts, the weekly rebuild). Anything else skipped the tests.
-              untested=$(git log --format='%h %cn: %s' "$live..$head" | grep -v -E '^[0-9a-f]+ (GitHub|github-actions\[bot\]): ' || true)
-              if [ -n "$untested" ]; then
-                echo "::error::Commits on main that didn't come through a pull request; not built:"; echo "$untested"
-                { echo "untested<<EOT"; echo "$untested"; echo "EOT"; } >> "$GITHUB_OUTPUT"
+              # Only what passed the merge bot's gates goes live (main-guard.cjs): an update of main by
+              # anyone else that changed the app holds the build until someone checks it (force = yes).
+              if grep -q '^hold=yes$' "$GITHUB_OUTPUT"; then
+                echo "::error::main changed outside the merge bot, and it changes the app; not built (see the health issue)"
                 exit 0
               fi
             fi
@@ -88,23 +98,26 @@ jobs:
           echo "builds in the last 24 h: $n"
           if [ "$n" -ge 80 ]; then echo "::warning::Vercel budget: $n builds in 24 h, waiting for the next six-hourly run"; exit 0; fi
           echo "build=yes" >> "$GITHUB_OUTPUT"
-      - name: Report commits that skipped the tests
-        if: steps.decide.outputs.untested != ''
+      - name: Report changes of main that didn't come from the merge bot
+        if: steps.decide.outputs.bypassed != ''
         uses: actions/github-script@v9
         env:
-          UNTESTED: ${{ steps.decide.outputs.untested }}
+          BYPASSED: ${{ steps.decide.outputs.bypassed }}
         with:
           retries: 3 # a dropped connection to GitHub is tried again
           script: |
             const { owner, repo } = context.repo
-            const title = 'ManaLedger: commits on main without a pull request'
+            const title = 'Alert: main changed outside the merge bot'
             const { data: open } = await github.rest.issues.listForRepo({ owner, repo, labels: 'health', state: 'open' })
             if (open.some((i) => i.title === title)) return
-            await github.rest.issues.create({ owner, repo, title, labels: ['health'], body: [
-              'These commits reached main without a pull request, so their tests never ran; nothing is deployed until this is settled:',
-              '', '```', process.env.UNTESTED, '```', '',
-              'Either revert them through a pull request, or, after checking them, deploy anyway: Actions → Deploy → Run workflow with force = yes (the next deploys then go on as usual).',
+            const { data: issue } = await github.rest.issues.create({ owner, repo, title, labels: ['health', 'owner'], body: [
+              '# Alert: main changed outside the merge bot',
+              'These updates of main were not made by the merge bot (a merge by hand or through the API, or a push), so its gates (tests, the player\'s answer, the owner\'s yes for guardrails) were not checked. The agent must never do this; it works with the owner\'s token, so only the owner can tell whether it was him.',
+              '', '```', process.env.BYPASSED, '```', '',
+              'Those that change the app are not deployed, and neither is anything merged after them. If they were yours and are fine: Actions → Deploy → Run workflow with force = yes (the next deploys then go on as usual). Otherwise revert them through a pull request. Updates without app files were deployed with the rest; check them all the same.',
             ].join('\n') })
+            // Issues a workflow opens start no workflows: ask feedback-propose.yml to put it into his app.
+            await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: 'feedback-propose.yml', ref: 'main', inputs: { issue: String(issue.number) } })
   build:
     needs: decide
     if: needs.decide.outputs.build == 'yes'

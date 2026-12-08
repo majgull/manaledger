@@ -1,0 +1,2 @@
+<!-- internal -->
+Fix for the card page price line (PriceHistory -> LineChart): ticks() in src/components/Charts.tsx stopped at the last step at or below the max, so the y-scale top could sit below the peak and the line was drawn above the plot. The last tick now always reaches the max; ticks is exported and covered by e2e/charts.spec.ts. Committed locally (3439fa8) on main in the sandbox, no PR, no label, as the sandbox run asks.
